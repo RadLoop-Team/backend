@@ -1,24 +1,34 @@
-![RadLoop 影迹 · 医学影像随访协作系统](docs/assets/readme/radloop.svg)
+# RadLoop 影迹 · 后端与三仓联调
 
-## 后端与三仓联调
+FastAPI 负责随访计划、任务、权限和医生审核，PostgreSQL 保存业务记录与证据版本。Worker 调用推理模块，系统对照执行台账、预约和有效任务，提示疑似漏登。是否补证或结案由主管医生决定。
 
-[四端前端](https://github.com/RadLoop-Team/frontend) · **后端 API、数据库和 Worker** · [AI 推理](https://github.com/RadLoop-Team/inference) · [协作与版本更新](docs/team/README.md)
+**[协作与版本更新](docs/team/README.md)** · [前端单独预览](https://github.com/RadLoop-Team/frontend) · [推理离线自测](https://github.com/RadLoop-Team/inference) · [原仓展示与旧版](https://github.com/sailtflores400-web/RadLoop)
 
-本仓用 Git 子模块固定另外两个仓库的提交。取得三个私有仓库的读取权限后，在 Linux 或 WSL 执行以下命令。
+## 快速开始
+
+三个仓库均公开。联调以本仓提交记录的 `frontend`、`inference` 子模块版本为准。递归克隆会取到这组提交，普通源码 ZIP 不含子模块内容。
+
+在 Linux 或 WSL 准备 Python 3.11、Node.js 24 和 Docker（可运行 `postgres:16-alpine`）。以下命令启动正式前端、API、Worker 和临时数据库，默认关闭推理。
 
 ```bash
 git clone --recurse-submodules https://github.com/RadLoop-Team/backend.git
 cd backend
 git submodule status
+python3.11 -B -m scripts.pins
+python3.11 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r backend/requirements.txt
+(cd frontend && npm ci && npm run build)
+python -m scripts.demo --port 18482
 ```
 
-按[真实后端快速开始](docs/quickstart.md#真实后端)安装 Python 3.11、Node.js 24 依赖并构建前端，使用 Docker 启动隔离 PostgreSQL。仅下载本仓的 GitHub ZIP 不包含两个子模块。[原仓历史与发行版](https://github.com/sailtflores400-web/RadLoop)保持独立。
+按终端提示设置临时口令，打开[本机演练](http://127.0.0.1:18482/)。只用虚构资料。按 Ctrl+C 停止并释放本次临时库。
 
-<p align="center">
-  <a href="#一枚结节的随访"><strong>随访案例</strong></a> ·
-  <a href="#验证结果">AI 验证</a> ·
-  <a href="#快速开始"><strong>快速开始</strong></a>
-</p>
+- **固定样例**　最后一条换为 `python -m scripts.demo --port 18482 --config inference/examples/fixture.toml`，按 [T2 和 T3](docs/phase2-acceptance.md#t2--无计划的独立报告如何进入待办)录入配对原文。此模式使用预设响应。
+- **真实模型**　按[本机 SGLang](docs/quickstart.md#本机-sglang)单独配置。只看界面可用 [Mock 预览](docs/quickstart.md#mock-预览)。
+
+<details>
+<summary>查看一枚结节的随访过程、演练截图和 AI 验证结果</summary>
 
 **RadLoop 影迹** 帮助放射科医护和患者追踪同一处病灶。AI 从文字报告提取复查建议，系统提示**疑似漏登的任务**。患者交回报告后，主管医生核实**复查是否评价了原病灶**。
 
@@ -93,19 +103,7 @@ AI 还提取了 **2027 年 3 月**的复查建议。医生单独审核，本轮�
 
 **AI 也会漏提。** 样本 V44 写明次年 3 月复查另一处结节，模型却返回空列表。系统能提示任务漏登，却无法自动发现这次漏提。医生仍需回看原文。关闭推理也能[全程人工办理](docs/phase2-acceptance.md)。
 
-## 快速开始
-
-用 Node.js 24 和 npm 预览四端。按页首递归克隆后，在仓库根目录执行。
-
-```bash
-cd frontend
-npm ci
-npm run dev
-```
-
-打开[本机登录页](http://127.0.0.1:15174/)，选「演示体验」。此模式仅用浏览器模拟数据，无需数据库或模型。请勿输入真实资料或常用口令。
-
-[真实后端与临时数据库](docs/quickstart.md#真实后端) · [本机 SGLang](docs/quickstart.md#本机-sglang) · [四端实机演练](docs/phase3-final/demo.md)
+</details>
 
 ## 技术架构
 

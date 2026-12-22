@@ -94,7 +94,7 @@ npm run dev
 
 ## C · 单人持久化开发
 
-**当前缺口**。没有统一的长期开发启动、恢复和备份命令。这是 2 号优先核查的交付缺口。下面只组合现有入口，使用自己全新的 Docker 卷、隔离身份和本机回环访问，限定虚构数据。适用于开发重启试验，未覆盖生产部署、医院账号、备份恢复或密钥分发。不能使用日常库，即使它也叫 `radloop_test`。正常开发建议先做 B。
+**当前缺口**。没有统一的长期开发启动、恢复和备份命令。下面只组合现有入口，使用自己全新的 Docker 卷、隔离身份和本机回环访问，限定虚构数据。适用于开发重启试验，未覆盖生产部署、医院账号、备份恢复或密钥分发。不能使用日常库，即使它也叫 `radloop_test`。正常开发建议先做 B。
 
 在新的 Bash 终端执行，保持同一 shell，关闭命令回显。以下各块遇到错误即停止，排除原因再继续。准备同模式 B，使用已有的 Docker 和 PostgreSQL 16 Alpine 镜像。先确认前端已构建。**仅首次**创建一个由 Docker 随机命名、带用途标签的新卷。单独保存卷名以便下次使用，不能把卷名或运行配置提交到仓库。
 
@@ -260,4 +260,4 @@ sh scripts/check.sh full
 
 ## E · 独立推理
 
-从[3 号入口](https://github.com/RadLoop-Team/inference/blob/main/README.md)运行 `sh inference/check.sh`，只需 Python 及 Pydantic 依赖。独立命令不启动业务库、API、前端、Worker 或真实模型。测试会自行开关回环 HTTP 服务。CLI 退出即结束，默认不保存输入。
+按[推理仓说明](https://github.com/RadLoop-Team/inference/blob/main/README.md)运行 `sh inference/check.sh`，只需 Python 及 Pydantic 依赖。独立命令不启动业务库、API、前端、Worker 或真实模型。测试会自行开关回环 HTTP 服务。CLI 退出即结束，默认不保存输入。
