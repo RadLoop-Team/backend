@@ -6,7 +6,7 @@
 
 **证据来源**　[验收档案](phase3-final/evidence.json) 中的 `runs.b05-live2` 保存了本机 DaisyRose-27B-NVFP4 经 SGLang 生成的回答，提示词版次为 `radloop-extract-v7`。下文按先后顺序摘录前五次请求及回答。文书代号沿用[演示手册中的乙例](phase3-final/demo.md#虚构原句)。
 
-**页面来源**　为让不同角色看到同一份材料，使用 v4.0.1 生产构建、FastAPI、Worker 和独立临时 PostgreSQL 补拍。按[浏览器演练](../frontend/tests/real/inference.spec.ts)操作，五次请求的文书、日期、版本、目标及契约字段逐项匹配后，回放归档回答。页面上的任务、核查提示和审核结果由本次演练产生。本次回放没有重新调用模型。页面接收时间、自动编号与原批次不同。
+**页面来源**　为让不同角色看到同一份材料，使用 v4.0.1 生产构建、FastAPI、Worker 和独立临时 PostgreSQL 补拍。按[浏览器演练](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/inference.spec.ts)操作，五次请求的文书、日期、版本、目标及契约字段逐项匹配后，回放归档回答。页面上的任务、核查提示和审核结果由本次演练产生。本次回放没有重新调用模型。页面接收时间、自动编号与原批次不同。
 
 ## 1　先确认哪条建议有效
 

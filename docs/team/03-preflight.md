@@ -10,7 +10,7 @@
 
 1. 读 [协作规则](../../AGENTS.md)、[项目入口](../../README.md)、[团队分工](README.md)。用 git status -sb、git rev-parse HEAD、git worktree list 核实分支与未提交成果。对照交付 SHA、团队已确认修复及实际差异。禁止为了检查而重置、合并或覆盖工作区。
 2. 对照 [业务与权限](../business.md)、[验收场景](../phase2-acceptance.md)、[观察清单](../observations.md) 和用户提供的《RadLoop V4 第三阶段｜四端 AI 工作台与 SGLang 接入》。区分已确认需求、建议和待决定事项。若讨论稿未随仓库提供，以下首批范围是本轮摘要，未核实的新要求标为待确认。
-3. 按 [架构](../architecture.md)、[数据关系](../database.md)、[开发手册](../development.md) 找到页面、Service、后端授权和事务、Worker、候选与引文校验。核对 [推理说明](../../inference/README.md)、contract.py、provider.py、validation.py、实际测试。不能只凭页面有按钮或 README 写了功能就判定已通过。
+3. 按 [架构](../architecture.md)、[数据关系](../database.md)、[开发手册](../development.md) 找到页面、Service、后端授权和事务、Worker、候选与引文校验。核对 [推理说明](https://github.com/RadLoop-Team/inference/blob/main/README.md)、contract.py、provider.py、validation.py、实际测试。不能只凭页面有按钮或 README 写了功能就判定已通过。
 4. 对每项变更追问：谁发起，哪个目标和版本，谁接手，读写什么，谁能看到，撤权或迟到怎么办？分开记录持久事实、计算结果、界面状态和 AI 候选。没有证据时写“未验证”。不能根据模型能力倒推业务规则。
 5. 编码前给出复现方法和通过条件。区分静态阅读、Mock、协议替身、真实后端及真实模型。执行适用的隔离测试，保留失败和未测范围。仅做自检时到此结束，不擅自安装、改业务代码或启动服务。
 

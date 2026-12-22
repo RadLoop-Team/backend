@@ -5,7 +5,7 @@
 ## 开场前
 
 1. 在已核验的解压根目录按[运行手册](../development.md)准备独立 Python 环境、前端生产构建、Docker 及本机 Chrome。WSLg 要能打开可见窗口。使用完整的浏览器运行库，包含 NSS 动态组件。确认本机模型服务已启动。演示账户、数据和端口均为该次临时演练专用。
-2. 令 `CHROME` 指向可执行的 Chrome，`CFG` 指向仓库外按[本机配置示例](../../inference/README.md#本机-sglang-适配与验收)准备的 TOML。使用 `DaisyRose-27B-NVFP4`、`radloop-extract-v7`。不要用测试提供方冒充模型。以下命令在工程根执行。
+2. 令 `CHROME` 指向可执行的 Chrome，`CFG` 指向仓库外按[本机配置示例](https://github.com/RadLoop-Team/inference/blob/main/README.md#本机-sglang-适配与验收)准备的 TOML。使用 `DaisyRose-27B-NVFP4`、`radloop-extract-v7`。不要用测试提供方冒充模型。以下命令在工程根执行。
 
 ```bash
 test -x "$CHROME" && test -r "$CFG"

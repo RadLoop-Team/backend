@@ -1,5 +1,19 @@
 ![RadLoop 影迹 · 医学影像随访协作系统](docs/assets/readme/radloop.svg)
 
+## 后端与三仓联调
+
+[四端前端](https://github.com/RadLoop-Team/frontend) · **后端 API、数据库和 Worker** · [AI 推理](https://github.com/RadLoop-Team/inference) · [协作与版本更新](docs/team/README.md)
+
+本仓用 Git 子模块固定另外两个仓库的提交。取得三个私有仓库的读取权限后，在 Linux 或 WSL 执行以下命令。
+
+```bash
+git clone --recurse-submodules https://github.com/RadLoop-Team/backend.git
+cd backend
+git submodule status
+```
+
+按[真实后端快速开始](docs/quickstart.md#真实后端)安装 Python 3.11、Node.js 24 依赖并构建前端，使用 Docker 启动隔离 PostgreSQL。仅下载本仓的 GitHub ZIP 不包含两个子模块。[原仓历史与发行版](https://github.com/sailtflores400-web/RadLoop)保持独立。
+
 <p align="center">
   <a href="#一枚结节的随访"><strong>随访案例</strong></a> ·
   <a href="#验证结果">AI 验证</a> ·
@@ -81,7 +95,7 @@ AI 还提取了 **2027 年 3 月**的复查建议。医生单独审核，本轮�
 
 ## 快速开始
 
-用 Node.js 24 和 npm 预览四端。完成 GitHub 认证并[克隆项目](docs/quickstart.md)后，在仓库根目录执行。
+用 Node.js 24 和 npm 预览四端。按页首递归克隆后，在仓库根目录执行。
 
 ```bash
 cd frontend
@@ -101,8 +115,8 @@ npm run dev
 
 服务端写入时复验权限、当前责任和证据版本。浏览器不直连模型，模型服务不访问业务库。管理员可看[推理监控](docs/assets/readme/admin-inference.png)和脱敏审计，无权读取报告正文或代为审核。
 
-[业务与授权](docs/business.md) · [架构与代码](docs/architecture.md) · [推理契约](inference/README.md) · [OpenAPI](frontend/contracts/openapi.yaml) · [数据库与升级](docs/database.md) · [回归测试](docs/development.md#d--自动化隔离测试) · [协作](docs/team/README.md)
+[业务与授权](docs/business.md) · [架构与代码](docs/architecture.md) · [推理契约](https://github.com/RadLoop-Team/inference/blob/main/README.md) · [OpenAPI](https://github.com/RadLoop-Team/frontend/blob/main/contracts/openapi.yaml) · [数据库与升级](docs/database.md) · [回归测试](docs/development.md#d--自动化隔离测试) · [协作](docs/team/README.md)
 
 ---
 
-RadLoop 是 Zero-to-SGLang Hackathon 演示项目。AI 仅提取文字候选，不读片、不诊断。项目尚未验证临床有效性。源码见[根目录 MIT 许可](LICENSE.md)和[前端 MIT 许可](frontend/LICENSE)，另见[第三方声明](frontend/public/licenses/README.txt)。模型权重需另行获取并遵守相应许可。
+RadLoop 是 Zero-to-SGLang Hackathon 演示项目。AI 仅提取文字候选，不读片、不诊断。项目尚未验证临床有效性。源码见[根目录 MIT 许可](LICENSE.md)和[前端 MIT 许可](https://github.com/RadLoop-Team/frontend/blob/main/LICENSE)，另见[第三方声明](https://github.com/RadLoop-Team/frontend/blob/main/public/licenses/README.txt)。模型权重需另行获取并遵守相应许可。

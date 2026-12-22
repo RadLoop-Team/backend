@@ -1,6 +1,6 @@
 # 本地运行手册
 
-从各自的克隆根目录执行。区分五种模式，切换模式请先结束上一轮，再使用独立浏览器上下文。只处理虚构资料。
+先按[三仓指南](team/README.md)递归克隆，从 backend 仓库根目录执行。区分五种模式，切换模式请先结束上一轮，再使用独立浏览器上下文。只处理虚构资料。
 
 ## B · 临时隔离演练
 
@@ -23,7 +23,7 @@ python -m scripts.demo --port 18182
 
 终端不回显地设置一次性隔离员工共用口令，12–64 字符，不要写入配置或命令行。访问 [四端入口](http://127.0.0.1:18182/)、[就绪检查](http://127.0.0.1:18182/ready) 或 [实际 OpenAPI](http://127.0.0.1:18182/openapi.json)。可另选空闲回环端口。脚本独占端口，启动临时库并迁移、初始化虚构科室与人员，随后启动 API 和 Worker。无患者或计划预置。按 Ctrl+C 结束并销毁**本次**临时库，数据不跨两次演练保留。不要把演练脚本当作部署或备份工具。服务重启保留同库记录见 T6。
 
-第三阶段的[真实模型配置与独立评测](../inference/README.md#本机-sglang-适配与验收)和[四端演练](phase3.md)复用本脚本。可在 `--browser` 后加 `--chrome /path/to/chrome` 打开可见窗口，`--unavailable` 使用独占未监听端口验证故障回退。
+第三阶段的[真实模型配置与独立评测](https://github.com/RadLoop-Team/inference/blob/main/README.md#本机-sglang-适配与验收)和[四端演练](phase3.md)复用本脚本。可在 `--browser` 后加 `--chrome /path/to/chrome` 打开可见窗口，`--unavailable` 使用独占未监听端口验证故障回退。
 
 可见 Chrome 需要图形会话和完整的浏览器运行库。本轮在 Ubuntu WSLg 使用 Chrome 159、`libasound2t64`、`libnspr4` 和 `libnss3` 等依赖。优先使用已就绪的系统环境。若在用户目录准备依赖，保留配套的 NSS 动态组件及校验文件，包括 `libsoftokn3` 和 `libfreeblpriv3`，按需为当前进程设置 `LD_LIBRARY_PATH`。只复制 `ldd` 显示缺少的直接依赖可能导致首次导航因 NSS 初始化失败而退出。先实际打开本机登录页。源码包不含 Chrome、运行库或权重。
 
@@ -38,7 +38,7 @@ python -m scripts.demo --port 18182
 
 ### 核对人员、导入和运行状态
 
-- 管理员在「科室管理」按当前资格选择协调医生和值守护士。角色范围和管理员策略只读。医护承接条件与协调、值守附加权限见 [身份契约](../frontend/src/contracts/access.ts) 的 `staffRequirements`，生成 OpenAPI 后由服务端复用。角色收权后，原名单可能仍有失效成员。按姓名和账号核对，移除失效成员并安排接替，或恢复所需权限后重新核对。保存时仍以服务端当前授权和责任为准。
+- 管理员在「科室管理」按当前资格选择协调医生和值守护士。角色范围和管理员策略只读。医护承接条件与协调、值守附加权限见 [身份契约](https://github.com/RadLoop-Team/frontend/blob/main/src/contracts/access.ts) 的 `staffRequirements`，生成 OpenAPI 后由服务端复用。角色收权后，原名单可能仍有失效成员。按姓名和账号核对，移除失效成员并安排接替，或恢复所需权限后重新核对。保存时仍以服务端当前授权和责任为准。
 - 本科室换岗保留个人授权和撤销项，实际生效范围受当前身份限制。恢复原身份前请核对旧配置。打开「权限分配」时先核对账号，移除不适用项后再保存。调科则清空原个人授权、撤销项和额外科室管理范围。协调或值守资格本身不授予患者档案阅读权。
 - 医生在「数据管理」查看本人失败记录。首批从第一条数据开始计数，表头和空行不计，带引号的跨行正文算一条。重试沿用原内容，子批次仅包含失败记录并重新编号。格式错误请只更正失败记录后重新导入。已重试的父批次不再提供重试入口。管理员只能看脱敏批次概况。
 - 在「AI 推理中心」对照模型清单、匹配的 Worker 心跳和最近一次生成结果。推理关闭或未配置时显示「未启用」。清单可达但近五分钟无完成记录时显示「待验证」，保留最近失败的提示。清单已核实但最近生成超时显示「异常」。开启推理后没有匹配的在线 Worker、清单不可达或模型不符时显示「不可用」。监控不发送测试生成请求。
@@ -76,7 +76,7 @@ npm run dev
 | 管理员 | `admin` | 员工、科室、权限、审计、运行设置与演示数据管理 |
 
 - 第一阶段的模拟绑定允许多个账号关联同一档案。真实服务对双方分别限制为最多一份有效绑定。
-- 可在同一浏览器同一地址下分标签页登录，也可退出后切换身份。首次模拟请求会用 [虚构种子](../frontend/src/mocks/fixtures/seed.ts) 初始化 IndexedDB 的 `radloop-phase1`，保存业务记录、模拟凭据与附件。会话按标签页存储。换浏览器或端口会使用另一份数据。
+- 可在同一浏览器同一地址下分标签页登录，也可退出后切换身份。首次模拟请求会用 [虚构种子](https://github.com/RadLoop-Team/frontend/blob/main/src/mocks/fixtures/seed.ts) 初始化 IndexedDB 的 `radloop-phase1`，保存业务记录、模拟凭据与附件。会话按标签页存储。换浏览器或端口会使用另一份数据。
 - 需重新演示时，用管理员的「数据管理」输入 `RESET` 并确认。此操作会清除当前来源的演示新增记录、账号和附件并恢复初始案例。
 
 ### 跑通一轮随访
@@ -88,7 +88,7 @@ npm run dev
 
 ### Mock 与真实 HTTP
 
-开发模式按 [开发默认配置](../frontend/.env.development) 启用 MSW，请求基址为 `/api/v1`。恢复演示时，可在 `.env.development.local` 设置 `VITE_ENABLE_MOCK=true` 和 `VITE_API_BASE_URL=/api/v1` 后重启。请勿把密钥放入 `VITE_*` 变量。
+开发模式按 [开发默认配置](https://github.com/RadLoop-Team/frontend/blob/main/.env.development) 启用 MSW，请求基址为 `/api/v1`。恢复演示时，可在 `.env.development.local` 设置 `VITE_ENABLE_MOCK=true` 和 `VITE_API_BASE_URL=/api/v1` 后重启。请勿把密钥放入 `VITE_*` 变量。
 
 第二阶段验收使用上文的 npm run build 与 scripts.demo，无需更改本地环境文件。同源 /api/v1 仅使用 Authorization Bearer，服务端不接受 Cookie 自动授权。构建强制关闭 Mock，排除模拟业务、演示入口和 MSW Worker。服务中断时页面报告失败。
 
@@ -223,11 +223,7 @@ python -m scripts.demo --browser --unavailable
 
 ### 持续集成
 
-[RadLoop 工作流](../.github/workflows/radloop.yml) 面向所有 PR、推送到 `main`、`feature/phase2-backend`、`feature/phase3-sglang` 和手动触发。按事件和 PR 号或分支取消旧任务。不配置路径过滤。两个只读作业在 Ubuntu 24.04 并行运行，缓存按依赖声明和锁文件失效。
-
-- `backend` 使用 Python 3.11，安装后端依赖（已包含推理）后执行 `python -m pip check`、backend 检查与独立交接，限时 30 分钟。Docker 自行分配回环端口，无需 Actions 另配数据库服务。
-- `frontend` 使用 Node 24、`npm ci` 及 `npx playwright install --with-deps --only-shell chromium`，执行 frontend 检查，限时 25 分钟。手动选择 `browsers` 时复用该构建并增加 Python 依赖和 browser 检查。普通推送和 PR 只跑生产冒烟浏览器。可见 Chrome、GPU 和 v7 实测保留在本机。
-- 首次获准推送后核实仓库的 Actions 策略、固定的 action 版本、实际分支与 PR 触发、Docker 镜像、依赖缓存、Chromium 系统库、两项检查名称与耗时。在默认分支包含工作流后另试手动入口。先读失败步骤和首个断言，保留失败原因、发现数和选择性跳过，勿上传含会话或页面内容的产物。参阅 [GitHub 工作流语法](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax) 和 [Playwright CI](https://playwright.dev/docs/ci)。
+[联调工作流](../.github/workflows/radloop.yml) 对指向本仓的 PR、main 推送和手工触发执行完整检查。固定版本导出前端和推理源码后，验证独立交接、Python 3.11、迁移、PostgreSQL、API、Worker、前端契约、生产构建、冒烟及浏览器流程。真实 GPU 推理单独在本地验证。另两个仓库分别执行独立 CI。[版本更新与权限](team/README.md)。
 
 ### 交接和独立复现
 
@@ -264,4 +260,4 @@ sh scripts/check.sh full
 
 ## E · 独立推理
 
-从[3 号入口](../inference/README.md)运行 `sh inference/check.sh`，只需 Python 及 Pydantic 依赖。独立命令不启动业务库、API、前端、Worker 或真实模型。测试会自行开关回环 HTTP 服务。CLI 退出即结束，默认不保存输入。
+从[3 号入口](https://github.com/RadLoop-Team/inference/blob/main/README.md)运行 `sh inference/check.sh`，只需 Python 及 Pydantic 依赖。独立命令不启动业务库、API、前端、Worker 或真实模型。测试会自行开关回环 HTTP 服务。CLI 退出即结束，默认不保存输入。

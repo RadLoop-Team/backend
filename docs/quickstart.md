@@ -10,17 +10,17 @@
 | 用独立数据库办理一轮 | [真实后端](#真实后端) | Python 3.11、Docker |
 | 验证真实提取 | [本机 SGLang](#本机-sglang) | 真实后端和本机模型服务 |
 
-本仓库为私有项目，请先取得读取权限并完成 GitHub 认证。首次克隆后，从仓库根目录执行所选模式的命令。
+请先取得三个仓库的读取权限并完成 GitHub 认证。首次克隆后，从仓库根目录执行所选模式的命令。
 
 ```bash
-git clone https://github.com/sailtflores400-web/RadLoop.git
-cd RadLoop
+git clone --recurse-submodules https://github.com/RadLoop-Team/backend.git
+cd backend
 (cd frontend && npm ci)
 ```
 
 [4.0.1](../CHANGELOG.md) 使用数据库迁移 `0010`。从 4.0.0（`0009`）升级前，请先[在备份副本验证迁移和恢复](database.md)，配套更新服务端、Worker 和前端。API 版本仍为 `1.1.0`。
 
-复现指定版本时，可在新克隆中先执行 `git switch --detach v4.0.1` 或 `git switch --detach v4.0.0`，再安装前端依赖。使用正式源码 ZIP 时，从解压目录执行 `(cd frontend && npm ci)` 即可继续。
+复现旧版请在[原仓发行页](https://github.com/sailtflores400-web/RadLoop/releases)取对应完整源码。新集成版本以 backend 的提交及其两个子模块为准，见[协作流程](team/README.md)。
 
 ## Mock 预览
 
@@ -32,7 +32,7 @@ cd RadLoop
 
 ## 真实后端
 
-在 Linux 或 WSL 准备 Python 3.11 和能启动 `postgres:16-alpine` 的 Docker。使用正式构建，默认未配置推理，无需 GPU。
+上方已完成递归克隆和 npm ci 后，在 Linux 或 WSL 准备 Python 3.11 和能启动 `postgres:16-alpine` 的 Docker。使用正式构建，默认未配置推理，无需 GPU。
 
 ```bash
 python3.11 -m venv .venv
@@ -72,7 +72,7 @@ python -m sglang.launch_server \
 
 </details>
 
-确认服务清单包含 `DaisyRose-27B-NVFP4`。将[示例 TOML](../inference/README.md#本机-sglang-适配与验收)保存到仓库外的 `~/radloop-sglang.toml`。在仓库根目录执行以下命令。
+确认服务清单包含 `DaisyRose-27B-NVFP4`。将[示例 TOML](https://github.com/RadLoop-Team/inference/blob/main/README.md#本机-sglang-适配与验收)保存到仓库外的 `~/radloop-sglang.toml`。在仓库根目录执行以下命令。
 
 ```bash
 . .venv/bin/activate

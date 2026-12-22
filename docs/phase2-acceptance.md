@@ -17,7 +17,7 @@ python -m scripts.demo --port 18182 --no-worker
 ```
 
 1. 做公共准备。管理员在系统监控检查 API、数据库，以及推理未配置、没有活动 Worker。医生「录入签署报告」填 `R1`、原始报告、既有目标、`胸部 CT`、`虚构院`、检查日 `2026-01-10`、签发 `2026-01-10T10:30:00+08:00`，原文 `虚构原文，建议对照复查。`。
-2. 医生新建病例单选 R1，患者意见 `请按安排复查。`，预览、保存草稿、发布。患者在「我的病例单」查看详情、确认接收。回到患者档案开展随访。病例单单独发布，独立报告和计划也可以不依赖病例单。另测从病例单「确认复查计划」进入，详见 [case-basis](../frontend/tests/real/case-basis.spec.ts)，不要对同一目标重复开轮。
+2. 医生新建病例单选 R1，患者意见 `请按安排复查。`，预览、保存草稿、发布。患者在「我的病例单」查看详情、确认接收。回到患者档案开展随访。病例单单独发布，独立报告和计划也可以不依赖病例单。另测从病例单「确认复查计划」进入，详见 [case-basis](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/case-basis.spec.ts)，不要对同一目标重复开轮。
 3. 医生「新建随访计划」选 R1 及原目标，项目 `胸部 CT`，月份 `2026-09`，要求 `虚构复查要求`。先「确认计划」，应可见计划有效、无任务、未公开。再「登记任务」，无需预约。分派虚构甲护士，发布安排。患者看到安排、确认收到。待签收护士只能看摘要。病例单回执与安排回执独立。
 4. 患者在 `/patient/feedback` 发送 `签收前请核实原件要求`。甲护士未签收时看不到正文，主管在待办打开反馈，查看详情、回复 `请提供清晰的文字原件`。护士从随访任务签收进入详情，回访登记 `已联系并核实时间`，提醒患者 `请携带原件`。患者应收到提醒。
 5. 护士登记预约 `2026-09-10`、`09:30`、`虚构院外`。患者复查详情申请改到 `2026-09-12`，原因 `时间冲突`。此时只出现协调申请。护士预约管理 → 改期申请 → 协调详情 → 批准改期，填 `已核对实际改期`。双方刷新见 12 日，同轮次。改到十月的对照应先协调再提交医生审批。
@@ -26,7 +26,7 @@ python -m scripts.demo --port 18182 --no-worker
 8. 在桌面 Chrome 默认缩放及窄屏中滚到上传表单底部。提交按钮应完整位于导航上方。首次登记检查时，先核对医院和检查日，可返回修改并保留附件与文字。确认登记并提交后回到同一轮详情，不进入消息页。补充报告刻意提交不同检查日或不同医院时，接口应返回 422，任务及补证要求不变。使用正确字段提交后，护士核对报告上的检查日与签发时间。未填签发时间时不应推测日期。
 9. 对照另起演练，停在第 4 步。医生撤回公开安排，患者失去该详情，护士任务继续。重新发布需新回执，保留旧回执。取消时分别说明理由、未结反馈、预约、交接和材料的去向。不能凭本地取消认定院外预约已撤销。
 
-应有一个目标、一轮正式计划、一个对应任务、有效责任区间、独立发布和回执、材料版本、核实与完成决定。错误关联、重复任务、撤回即停任务或未评价却完成均为失败。上述手册组合 [manual](../frontend/tests/real/manual.spec.ts) 与 [lifecycle](../frontend/tests/real/lifecycle.spec.ts) 等步骤，自动化另含旧窗口、更正、模拟丢包，未把每个可选动作串在同一次运行里。
+应有一个目标、一轮正式计划、一个对应任务、有效责任区间、独立发布和回执、材料版本、核实与完成决定。错误关联、重复任务、撤回即停任务或未评价却完成均为失败。上述手册组合 [manual](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/manual.spec.ts) 与 [lifecycle](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/lifecycle.spec.ts) 等步骤，自动化另含旧窗口、更正、模拟丢包，未把每个可选动作串在同一次运行里。
 
 ## T2 · 无计划的独立报告如何进入待办
 
@@ -37,42 +37,42 @@ python -m scripts.demo --port 18182 --config inference/examples/fixture.toml
 做公共准备，暂不建病例单或计划。以下文字直接复制内容，保留内部换行、空格、中文标点，去掉代码块末尾额外换行。两份独立原件均为首次签发 V1，选择相同目标、`胸部 CT`、`虚构院`。文档编号用来追溯，不参与替身猜测。
 
 1. 先在档案录入独立预约，选择既有目标、`B1`、`胸部 CT`、`虚构检查中心`、`2026-09-10`、`10:00`。记录预约存在、轮次与执行任务均为空。
-2. 「录入签署报告」填 `R1`、原始报告，日期及签发同 T1。输入 [schedule](../inference/examples/inputs/schedule.json) 的原文。
+2. 「录入签署报告」填 `R1`、原始报告，日期及签发同 T1。输入 [schedule](https://github.com/RadLoop-Team/inference/blob/main/examples/inputs/schedule.json) 的原文。
 
 ```text
 左肺下叶结节仅记录。
 建议 2026 年 10 月复查胸部 CT，对照右肺上叶结节。
 ```
 
-3. 再录 `M1`，选「正式会诊」，对照原件 R1 V1，检查 `2026-04-12`、签发 `2026-04-12T10:30:00+08:00`。对应 [formal](../inference/examples/inputs/formal.json) 的第二份原文。
+3. 再录 `M1`，选「正式会诊」，对照原件 R1 V1，检查 `2026-04-12`、签发 `2026-04-12T10:30:00+08:00`。对应 [formal](https://github.com/RadLoop-Team/inference/blob/main/examples/inputs/formal.json) 的第二份原文。
 
 ```text
 正式替代原建议，改于 2026 年 9 月复查胸部 CT，对照右肺上叶结节。
 ```
 
-4. 在工作台待办刷新等待 Worker 核对。台账未知应显示资料待核实，不能认定漏登。主管返回档案 → 核实执行台账，选同一目标，核验来源 `虚构台账人工核实`，`2026-01-01` 至 `2026-12-31`，在本例已核实后选「来源正常且覆盖完整」。先前填「来源不可用」也应可补核。医生看到九月疑似漏登和原十月、正式九月两处高亮，管理员可看技术状态。核对时不增加 INFER 次数。浏览器 [inference.spec.ts](../frontend/tests/real/inference.spec.ts) 为便于连续执行，先建可信台账，未知转可信由 [test_schedule_controls](../backend/tests/test_inference.py) 验证。
+4. 在工作台待办刷新等待 Worker 核对。台账未知应显示资料待核实，不能认定漏登。主管返回档案 → 核实执行台账，选同一目标，核验来源 `虚构台账人工核实`，`2026-01-01` 至 `2026-12-31`，在本例已核实后选「来源正常且覆盖完整」。先前填「来源不可用」也应可补核。医生看到九月疑似漏登和原十月、正式九月两处高亮，管理员可看技术状态。核对时不增加 INFER 次数。浏览器 [inference.spec.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/inference.spec.ts) 为便于连续执行，先建可信台账，未知转可信由 [test_schedule_controls](../backend/tests/test_inference.py) 验证。
 5. 进入「确认随访计划」，核对会诊原句、目标和月份，要求 `核对会诊原句、沿用已有预约`。主线选择「确认并登记发布」。应沿用 B1，只有一个任务，漏登待办消退。医生分派甲护士，护士签收，患者确认收到。三端同一轮次与预约，患者看不到内部核查。接着做 T3。
 6. 负责人观察复现另起演练，不录 B1，仅做 R1，先无台账后补核。把已过的建议月份调整为操作者选定的测试月份，记录依据，**只点确认计划**。核对计划有效、任务未登记、未公开。检查原文和正式月份是否可追溯，见[观察记录](observations.md)。不以这个变体测试 B1 复用。
 
 |独立对照|应看到的结果|
 |---|---|
-|M1 替换为「讨论意见」，仍选 R1 V1，同日同签发，文字 `讨论提前至 2026 年 9 月复查胸部 CT，维持原建议。`|[discussion](../inference/examples/inputs/discussion.json) 仅讨论，仍以十月建议核对|
-|只有 R1，文本替换为 `未见明确复查建议。`，不再录会诊|[empty](../inference/examples/inputs/empty.json) 为有效空结果，不能生成虚构建议|
+|M1 替换为「讨论意见」，仍选 R1 V1，同日同签发，文字 `讨论提前至 2026 年 9 月复查胸部 CT，维持原建议。`|[discussion](https://github.com/RadLoop-Team/inference/blob/main/examples/inputs/discussion.json) 仅讨论，仍以十月建议核对|
+|只有 R1，文本替换为 `未见明确复查建议。`，不再录会诊|[empty](https://github.com/RadLoop-Team/inference/blob/main/examples/inputs/empty.json) 为有效空结果，不能生成虚构建议|
 |覆盖不足或来源异常，或同条件增加 B2|资料或匹配待核实，不得自动挑选、创建重复预约|
 |无 B1、已有任务、历史轮次有任务分别测试|允许无预约登记，当前有效任务消除漏登，历史任务不能抵消新问题|
-|非标准文字、版本变化、关联错误或换行不一致|`NO_TEST_FIXTURE` 表示整个规范化请求没有命中[配对文件](../inference/examples/pairs.json)。对比 documents 顺序、ref、版本、日期、原文和必要 target。重新用空库精确输入，不改样例换通过|
+|非标准文字、版本变化、关联错误或换行不一致|`NO_TEST_FIXTURE` 表示整个规范化请求没有命中[配对文件](https://github.com/RadLoop-Team/inference/blob/main/examples/pairs.json)。对比 documents 顺序、ref、版本、日期、原文和必要 target。重新用空库精确输入，不改样例换通过|
 
 ## T3 · 原目标、补充更正和下一轮
 
 承接 T2 第 5 步。保持原始目标和一月 R1、四月 M1 的同目标关联。不要另加模型对照文档。以下沿用 T1 的附件与核验操作，材料医院均为 `虚构院外`。R2、S1 为样例代号，页面上传自动编号。签发时间按北京时间选择。
 
-1. 患者提交 [R2](../inference/examples/inputs/evaluation.json)，V1，检查日 `2026-09-12`，签发 `2026-09-12 11:30:00`。护士核对并提交医生。
+1. 患者提交 [R2](https://github.com/RadLoop-Team/inference/blob/main/examples/inputs/evaluation.json)，V1，检查日 `2026-09-12`，签发 `2026-09-12 11:30:00`。护士核对并提交医生。
 
 ```text
 与 4 月影像对照，左肺下叶结节已评价，大小稳定。右肺上叶结节本次未评价。
 ```
 
-2. 医生待办见「完成依据不足」，检查否定原句高亮。右侧任务保留。针对 R2 V1「要求补证」填 `请补充原始目标的评价`。患者按补证要求提交 [S1](../inference/examples/inputs/addendum.json)，新补充件 V1 指向 R2 V1，检查日沿用 `2026-09-12`，签发 `2026-09-13 11:30:00`。
+2. 医生待办见「完成依据不足」，检查否定原句高亮。右侧任务保留。针对 R2 V1「要求补证」填 `请补充原始目标的评价`。患者按补证要求提交 [S1](https://github.com/RadLoop-Team/inference/blob/main/examples/inputs/addendum.json)，新补充件 V1 指向 R2 V1，检查日沿用 `2026-09-12`，签发 `2026-09-13 11:30:00`。
 
 ```text
 更正右肺上叶结节本次未评价一句，与 4 月影像对照右肺上叶结节稳定。
@@ -106,11 +106,11 @@ python -m pytest -q backend/tests/test_handoff.py
 python -m scripts.handoff
 ```
 
-最后一条限 Git 克隆。错误、空、多候选、超时、限流及非重试响应见[独立接手手册](../inference/README.md)。重跑同命令使用新测试库。模式切换的浏览器命令见[运行手册 D](development.md)。
+最后一条限 Git 克隆。错误、空、多候选、超时、限流及非重试响应见[独立接手手册](https://github.com/RadLoop-Team/inference/blob/main/README.md)。重跑同命令使用新测试库。模式切换的浏览器命令见[运行手册 D](development.md)。
 
 ## 验收证据速查
 
-均在独立库用 HTTP 命令构造前置业务。表中测试文件位于 [backend/tests](../backend/tests) 和 [frontend/tests/real](../frontend/tests/real)。技术故障注入限测试库的租约、时钟、连接、事务或替身，不直接写临床期望终态。
+均在独立库用 HTTP 命令构造前置业务。表中测试文件位于 [backend/tests](../backend/tests) 和 [frontend/tests/real](https://github.com/RadLoop-Team/frontend/tree/main/tests/real)。技术故障注入限测试库的租约、时钟、连接、事务或替身，不直接写临床期望终态。
 
 |用例与初始条件|办理和预期可见性|数据库增量、禁止变动、追溯|
 |---|---|---|

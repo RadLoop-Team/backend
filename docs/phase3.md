@@ -2,7 +2,7 @@
 
 任务 **PHASE-3-AI-INTEGRATION-001** · 分支 `feature/phase3-sglang` · 起点 `b48649eef8cf7d4f2d456a23305951798e641c17`。恢复开发前，逐文件比对二阶段修复 `f0c448ef487df173d130f20d22b595f75c343859` 涉及的 17 个路径，工作区均已包含。保留已有适配器、提示词、测试、上传与补证等修复。未合并或改写历史。
 
-[离线评测报告](phase3-evaluation/index.html) · [逐例数据](phase3-evaluation/cases.csv) · [性能数据](phase3-evaluation/performance.csv) · [授权矩阵](business.md) · [环境准备](development.md) · [协议与模型配置](../inference/README.md)
+[离线评测报告](phase3-evaluation/index.html) · [逐例数据](phase3-evaluation/cases.csv) · [性能数据](phase3-evaluation/performance.csv) · [授权矩阵](business.md) · [环境准备](development.md) · [协议与模型配置](https://github.com/RadLoop-Team/inference/blob/main/README.md)
 
 **使用范围**　WSL 本机工程演练，所有报告、人员和业务数据均为虚构。项目提供附原句的候选和业务核对。只有医生能签署医疗决定。留出集严格通过 29/36，仍出现漏提、引用错误、语义误判和一次超时，不能据此证明临床有效性。
 
@@ -36,7 +36,7 @@
 
 ## 启动和复测
 
-在完整项目根目录按[手册 B](development.md#b--临时隔离演练)准备 Python 3.11+、Node.js、Docker、`postgres:16-alpine` 和前端依赖。首次使用可按[配置示例](../inference/README.md#本机-sglang-适配与验收)把本机 TOML 放在仓库外。此次复跑沿用已有的 Python 虚拟环境，只读取相邻工作区的依赖。
+在完整项目根目录按[手册 B](development.md#b--临时隔离演练)准备 Python 3.11+、Node.js、Docker、`postgres:16-alpine` 和前端依赖。首次使用可按[配置示例](https://github.com/RadLoop-Team/inference/blob/main/README.md#本机-sglang-适配与验收)把本机 TOML 放在仓库外。此次复跑沿用已有的 Python 虚拟环境，只读取相邻工作区的依赖。
 
 ```bash
 # 当前 WSL 的本机复现路径，换机器时改为自己的已激活环境及配置
@@ -63,7 +63,7 @@ python -m scripts.demo --browser --chrome "$CHROME" --config inference/examples/
 
 ## 四端操作与比赛演示
 
-**第一幕，证明本机推理和业务核对各自做了什么。** 打开模型清单、管理端「AI 推理中心」和医生端。按[正式用例](../frontend/tests/real/ai-sglang.spec.ts)准备一个全新档案。
+**第一幕，证明本机推理和业务核对各自做了什么。** 打开模型清单、管理端「AI 推理中心」和医生端。按[正式用例](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/ai-sglang.spec.ts)准备一个全新档案。
 
 1. 医生 `doc` 进入「患者管理」新建虚构岑女士，档案 `F-SGLANG-01`，核验号 `13900000341`，女，42 岁。建立「右肺上叶结节」，定位说明填「虚构对照位置」。患者在注册页用同一姓名和号码取本地隔离码。主管「签发或重领绑定码」，患者在本机输入档案号与一次性绑定码完成绑定。
 2. 医生「录入签署报告」，编号 `R1`，原始报告，选择目标、胸部 CT、虚构院、检查日 `2026-01-10`、签发 `2026-01-10T10:30:00+08:00`。用下列原文，暂不录入台账。
@@ -76,7 +76,7 @@ python -m scripts.demo --browser --chrome "$CHROME" --config inference/examples/
 5. 护士 `nurse` 签收前只见摘要。签收、打开同一轮次后核对目标。患者刷新并点「查看复查详情」「确认收到安排」，发送「已收到，复查时携带前片。」护士在「患者反馈」核对。患者页不得出现台账和 AI 候选。
 6. 管理员 `manager` 在「系统监控」「AI 推理中心」查看 Worker、模型、提示词和脱敏计数。单独演示该档案时，生成请求与返回各一次。后续业务核对不重做提取。可同时查看本机 SGLang 的 `POST /v1/chat/completions` 日志，清单 GET 不计入生成。
 
-**第二幕，展示有预约仍缺任务，以及上传后为何仍需核实。** 另建档案并绑定，沿用同一目标，先核实全年台账。按[跨角色用例](../frontend/tests/real/inference.spec.ts)录入虚构检查中心的独立预约，`2026-09-10` 10 时，胸部 CT。依次使用下表材料，讨论和正式会诊均指向 R1 V1。
+**第二幕，展示有预约仍缺任务，以及上传后为何仍需核实。** 另建档案并绑定，沿用同一目标，先核实全年台账。按[跨角色用例](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/inference.spec.ts)录入虚构检查中心的独立预约，`2026-09-10` 10 时，胸部 CT。依次使用下表材料，讨论和正式会诊均指向 R1 V1。
 
 |事件|虚构原文|应见结果|
 |---|---|---|
@@ -93,7 +93,7 @@ python -m scripts.demo --browser --chrome "$CHROME" --config inference/examples/
 
 ## 验收索引
 
-Chrome 159.0.8154.112、正式构建、FastAPI、隔离 PostgreSQL 16 和正式 Worker。人工组特意停 Worker。下表按业务场景列出证据，同一条长流程覆盖多个场景。脚本见[真实页面用例](../frontend/tests/real/)。
+Chrome 159.0.8154.112、正式构建、FastAPI、隔离 PostgreSQL 16 和正式 Worker。人工组特意停 Worker。下表按业务场景列出证据，同一条长流程覆盖多个场景。脚本见[真实页面用例](https://github.com/RadLoop-Team/frontend/tree/main/tests/real/)。
 
 |场景|经过验证的边界|复查入口|
 |---|---|---|

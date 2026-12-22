@@ -14,12 +14,29 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def manifest():
-    def files(*args):
-        result = subprocess.check_output(["git", "ls-files", "-z", *args], cwd=ROOT)
-        return {Path(os.fsdecode(x)) for x in result.split(b"\0") if x}
+    def files(*args, base=Path(".")):
+        result = subprocess.check_output(
+            ["git", "ls-files", "-z", *args], cwd=ROOT / base
+        )
+        return {base / os.fsdecode(x) for x in result.split(b"\0") if x}
 
     tracked = files("--cached")
     extra = files("--others", "--exclude-standard")
+    modules = set()
+    for module in (Path("frontend"), Path("inference")):
+        if module not in tracked:
+            continue
+        root = ROOT / module
+        if root.is_symlink() or not (root / ".git").exists():
+            raise ValueError(f"initialize {module} with git submodule update --init")
+        expected = subprocess.check_output(["git", "rev-parse", f":{module}"], cwd=ROOT)
+        actual = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root)
+        if actual != expected:
+            raise ValueError(f"unstaged revision for {module}")
+        modules.add(module)
+        tracked.remove(module)
+        tracked.update(files("--cached", base=module))
+        extra.update(files("--others", "--exclude-standard", base=module))
     public_envs = {
         Path("frontend/.env.development"),
         Path("frontend/.env.production"),
@@ -115,8 +132,10 @@ def manifest():
         if path.name.startswith(".env"):
             if path not in public_envs:
                 continue
+            base = path.parent if path.parent in modules else Path(".")
             if (ROOT / path).read_bytes() != subprocess.check_output(
-                ["git", "show", "HEAD:" + path.as_posix()], cwd=ROOT
+                ["git", "show", "HEAD:" + path.relative_to(base).as_posix()],
+                cwd=ROOT / base,
             ):
                 raise ValueError("local environment override is not distributable")
         source = ROOT / path

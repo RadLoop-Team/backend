@@ -38,7 +38,7 @@
 |E06 契约|预约筛选的全量来源与前端规则重复，CI 必须能直接检查当前生成文件。|R02、R04。兼容扩展既有轮次详情，操作总数不变。正式 145 项、生成 148 项含模拟专用项，第一阶段模拟 HTTP 独立统计。|
 |E07 测试与 CI|原工作流仅对 main 相关事件运行前端部分检查，作业时间测试有固定到期日。|R04、R07。CI 分层、耗时浏览器可选、真实模型本地运行。|
 |E08 交接|白名单漏新脚本，ZIP 执行位不可靠，清单状态可能被误改。|R05。保留凭据防护与新目录限制，分别验证 Git 源集合和无 Git 交接。|
-|E09 文档|协作入口仍只介绍旧前端 CI，规则变更缺少直达回归入口。|更新 [README](../README.md)、[业务维护导航](architecture.md#修改业务规则时)、[运行手册](development.md#持续集成)、[团队说明](team/README.md)、[数据关系](database.md) 和[推理说明](../inference/README.md)。保留历史报告及 AGENTS。|
+|E09 文档|协作入口仍只介绍旧前端 CI，规则变更缺少直达回归入口。|更新 [README](../README.md)、[业务维护导航](architecture.md#修改业务规则时)、[运行手册](development.md#持续集成)、[团队说明](team/README.md)、[数据关系](database.md) 和[推理说明](https://github.com/RadLoop-Team/inference/blob/main/README.md)。保留历史报告及 AGENTS。|
 
 阶段 0 的五类决定如下。A 保留职责、业务事实和历史快照。B 优先修复已复现的错误和 CI 缺口。C 对契约及归属做跨端复验，未自行决定临床时限。D 暂缓未经测量的索引、分布式缓存、跨模块重写。E 排除模型训练、换模、AMD 实机适配、第四阶段及任何远程交付操作。
 
@@ -58,15 +58,15 @@
 
 ### P1 一致性、运行和维护
 
-**R02 多预约选择被分页截断。** 同一主管的虚构档案有 202 个预约。两条真正符合目标、月份和检查项目的记录恰好都不在最近 200 条内。后端登记拒绝并给出 AMBIGUOUS_BOOKING，页面却没有可选项。见 `logs/booking-before.log`。原来在 [Arrangements](../frontend/src/components/business/Arrangements.tsx) 重算项目空白、时间和状态还需要单独轮询列表。
+**R02 多预约选择被分页截断。** 同一主管的虚构档案有 202 个预约。两条真正符合目标、月份和检查项目的记录恰好都不在最近 200 条内。后端登记拒绝并给出 AMBIGUOUS_BOOKING，页面却没有可选项。见 `logs/booking-before.log`。原来在 [Arrangements](https://github.com/RadLoop-Team/frontend/blob/main/src/components/business/Arrangements.tsx) 重算项目空白、时间和状态还需要单独轮询列表。
 
-现在[医生轮次页](../frontend/src/pages/shared/RoundDetail.tsx)按权限显式请求 `GET /rounds/{id}?includeBookingChoices=1`。[views](../backend/services/views.py) 核验当前主管、档案、计划和预约读取权限，复用 [plans.bookings](../backend/services/plans.py) 与登记相同的完整项目、目标及期间规则。只忽略空白，保留“低剂量”等项目修饰。返回未关联的 id、hospital、date、slot。旧请求不增加字段，护士、患者、非主管不能获取该摘要。选择时在档案锁内重验版本和匹配，选择不直接登记任务。未引入跨用户缓存。
+现在[医生轮次页](https://github.com/RadLoop-Team/frontend/blob/main/src/pages/shared/RoundDetail.tsx)按权限显式请求 `GET /rounds/{id}?includeBookingChoices=1`。[views](../backend/services/views.py) 核验当前主管、档案、计划和预约读取权限，复用 [plans.bookings](../backend/services/plans.py) 与登记相同的完整项目、目标及期间规则。只忽略空白，保留“低剂量”等项目修饰。返回未关联的 id、hospital、date、slot。旧请求不增加字段，护士、患者、非主管不能获取该摘要。选择时在档案锁内重验版本和匹配，选择不直接登记任务。未引入跨用户缓存。
 
-[HTTP 回归](../backend/tests/test_commands.py) 确认两条均可选择、错项目 422、越权 403、不写任务、不串预约，随后选择正确并登记。[浏览器测试](../frontend/tests/real/booking.spec.ts) 验证月外选项排除、无额外预约列表请求。[严格 Zod 测试](../frontend/tests/unit/phase2.test.ts) 覆盖旧请求和额外字段拒绝。未限制同一轮实际匹配的数量。极端大同类预约集合如有实测瓶颈再评估分页。
+[HTTP 回归](../backend/tests/test_commands.py) 确认两条均可选择、错项目 422、越权 403、不写任务、不串预约，随后选择正确并登记。[浏览器测试](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/booking.spec.ts) 验证月外选项排除、无额外预约列表请求。[严格 Zod 测试](https://github.com/RadLoop-Team/frontend/blob/main/tests/unit/phase2.test.ts) 覆盖旧请求和额外字段拒绝。未限制同一轮实际匹配的数量。极端大同类预约集合如有实测瓶颈再评估分页。
 
 **R03 读取过多数据。** [dashboard](../backend/services/dashboard.py) 仍与工作台共用待办规则，轮询时跳过病例全文、趋势及无关投影。[operations](../backend/services/operations.py) 把授权、类型、上海自然日及普通分页下推 PostgreSQL，仅读变更数，不装入理由与变更快照。超出末页仍返回总数。关键词须按已翻译动作、脱敏别名和请求号匹配，仍在已授权的范围内过滤。[documents](../backend/services/documents.py) 在授权和筛选之后，医生普通报告列表只装配当页原文。患者、护士、共享材料和指定轮次保留原有的版次核准顺序。[三个回归](../backend/tests/test_read_projections.py) 同时检查可见内容、跨人隔离、空页和实际 SQL。
 
-**R04 关键回归未进入 CI。** 原工作流只运行前端 check、build 和契约测试。[新版工作流](../.github/workflows/radloop.yml) 在 PR 及指定分支推送上运行后端与前端作业。支持手动追加浏览器。固定官方 action 提交、只读仓库权限、禁用持久凭据、依赖文件驱动缓存、取消同事件同分支或 PR 的旧运行。未添加模型凭据、写权限、无条件重试或跳过失败的配置。命令及排错见[持续集成](development.md#持续集成)。[前端检查](../frontend/scripts/check.ts) 直接对比当前生成值并验证规范，单独副本故意改动 YAML 被拒，见 `logs/openapi-drift.log`。
+**R04 关键回归未进入 CI。** 原工作流只运行前端 check、build 和契约测试。[新版工作流](../.github/workflows/radloop.yml) 在 PR 及指定分支推送上运行后端与前端作业。支持手动追加浏览器。固定官方 action 提交、只读仓库权限、禁用持久凭据、依赖文件驱动缓存、取消同事件同分支或 PR 的旧运行。未添加模型凭据、写权限、无条件重试或跳过失败的配置。命令及排错见[持续集成](development.md#持续集成)。[前端检查](https://github.com/RadLoop-Team/frontend/blob/main/scripts/check.ts) 直接对比当前生成值并验证规范，单独副本故意改动 YAML 被拒，见 `logs/openapi-drift.log`。
 
 **R05 完整交接与历史验真。** [handoff](../scripts/handoff.py) 保留白名单，显式接纳检查脚本、工作流和报告。对指定目录中未列入的脚本、文档及数据类型提示排除。继续拒绝开发机环境覆盖和符号链接。旧包经 Python zipfile 解压会丢失执行位，改由 sh 解释独立检查脚本，原解压方式复测通过。旧离线验真未识别内存副本将 A04 改为通过。[verify_acceptance](../scripts/verify_acceptance.py) 增查编号、状态与备注、13/8/5 分项和失败项集合。[交接测试](../backend/tests/test_delivery.py) 验证新文件、排除项、环境覆盖、链接和误改结论。仍需人工审查 Git 新增文件，白名单不能替代内容审阅。
 

@@ -76,7 +76,7 @@ erDiagram
 
 ## 业务对象与实际表映射
 
-下面各表名对应 [SQLAlchemy 映射](../backend/models) 及 [Alembic 迁移](../backend/migrations/versions)。共 39 张业务表，行标识和版本独立。一个对象可有多个时间事实，保留历史，不按页面或状态分库。括号内的操作名可在 [HTTP 契约](../frontend/src/contracts/phase2.ts) 及 [OpenAPI](../frontend/contracts/openapi.yaml) 搜索。真实请求前缀为 /api/v1。
+下面各表名对应 [SQLAlchemy 映射](../backend/models) 及 [Alembic 迁移](../backend/migrations/versions)。共 39 张业务表，行标识和版本独立。一个对象可有多个时间事实，保留历史，不按页面或状态分库。括号内的操作名可在 [HTTP 契约](https://github.com/RadLoop-Team/frontend/blob/main/src/contracts/phase2.ts) 及 [OpenAPI](https://github.com/RadLoop-Team/frontend/blob/main/contracts/openapi.yaml) 搜索。真实请求前缀为 /api/v1。
 
 |业务与权威来源|实体、关系和并发保护|入口、后续责任、测试|
 |---|---|---|

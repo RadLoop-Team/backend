@@ -23,13 +23,13 @@
 |优先检查|代码与所需证据|
 |---|---|
 |P0 隐私、错人、错病灶、依据丢失、错误结案、严重回滚问题|[模型](../../backend/models)、[迁移](../../backend/migrations/versions)、services 的 dispatch、core、scope、responsibility、files、plans、reviews 和 evidence。比较两医两护两患者及管理员的原始响应与版本快照，查唯一性与责任区间|
-|P1 状态、版本、责任、四端不一致和启动中断|[服务](../../backend/services)、[Worker](../../backend/worker.py)、[隔离脚本](../../scripts)、[真实浏览器](../../frontend/tests/real)。优先审查持久化开发入口缺口、计划依据与材料列表、过期建议和预约关联。验证幂等、并发、故障恢复、重启持久化及旧库升级|
-|P2 操作提示和引导|[页面](../../frontend/src/pages)、[组件](../../frontend/src/components)、[契约](../../frontend/src/contracts)、HTTP 和查询缓存。按观察 B/C 编号复现，分开核查错误码、资料不足和医疗决定。不得改医疗规则|
+|P1 状态、版本、责任、四端不一致和启动中断|[服务](../../backend/services)、[Worker](../../backend/worker.py)、[隔离脚本](../../scripts)、[真实浏览器](https://github.com/RadLoop-Team/frontend/tree/main/tests/real)。优先审查持久化开发入口缺口、计划依据与材料列表、过期建议和预约关联。验证幂等、并发、故障恢复、重启持久化及旧库升级|
+|P2 操作提示和引导|[页面](https://github.com/RadLoop-Team/frontend/tree/main/src/pages)、[组件](https://github.com/RadLoop-Team/frontend/tree/main/src/components)、[契约](https://github.com/RadLoop-Team/frontend/tree/main/src/contracts)、HTTP 和查询缓存。按观察 B/C 编号复现，分开核查错误码、资料不足和医疗决定。不得改医疗规则|
 |P3 可选体验和维护|只做收益清楚、风险可控的改进，测查询次数、定位 N+1，清理明确重复与死代码，保留类型和原布局|
 
 允许改本任务内确有证据的数据库、后端、Worker 及必要前端联动、测试、文档和隔离开发工具。若现有模型表达不了业务，先写依据再做最小新增迁移，验证原数据、回滚风险和兼容。不能改写已交付迁移来丢弃历史。执行前端改动前与 1 号确认患者和公共层，与 4 号确认医护管理端。前后端边界改变同步 Zod、生成 OpenAPI、权限和测试。
 
-**禁止擅改**医疗规则、真实授权、临床补救时限、科研标准答案、公共推理契约和 3 号模型实现。不能访问个人数据库、重置无关卷、替换框架、无差别格式化或削弱旧测试。需要共享契约变更时先与 3 号列出影响、版本、兼容策略和两阶段回归。3 号保留 [推理适配入口](../../inference/README.md)。有阻塞先隔离受影响动作，继续独立项。
+**禁止擅改**医疗规则、真实授权、临床补救时限、科研标准答案、公共推理契约和 3 号模型实现。不能访问个人数据库、重置无关卷、替换框架、无差别格式化或削弱旧测试。需要共享契约变更时先与 3 号列出影响、版本、兼容策略和两阶段回归。3 号保留 [推理适配入口](https://github.com/RadLoop-Team/inference/blob/main/README.md)。有阻塞先隔离受影响动作，继续独立项。
 
 ## 完成标准
 

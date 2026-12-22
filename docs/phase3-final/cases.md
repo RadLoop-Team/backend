@@ -146,7 +146,7 @@
 | 禁止变化 | 不能让模型代建任务，不能让左侧条索变随访对象，不能把合法空提取显示成医生已判无建议。 |
 | 处置及限制 | F09。空结果提供原件入口，未改模型。固定清单通过，扩展稳定性仍失败。 |
 | 证据索引 | runs.checklist-final、b01-live2、sglang-final、sglang-repeat、empty-chrome1、dry-actual |
-| 回归入口 | [ai-sglang.spec.ts](../../frontend/tests/real/ai-sglang.spec.ts)、[conditions.spec.ts](../../frontend/tests/real/conditions.spec.ts)、[queue.spec.ts](../../frontend/tests/real/queue.spec.ts)、[test_model_monitor.py](../../backend/tests/test_model_monitor.py) |
+| 回归入口 | [ai-sglang.spec.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/ai-sglang.spec.ts)、[conditions.spec.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/conditions.spec.ts)、[queue.spec.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/queue.spec.ts)、[test_model_monitor.py](../../backend/tests/test_model_monitor.py) |
 
 <a id="b02"></a>
 ## B02　核实台账，检查是否重复推理
@@ -165,7 +165,7 @@
 | 禁止变化 | 不把历史核查数当作当前待办，不把预约当作有效任务，不因台账或刷新重提取。 |
 | 处置及限制 | 沿用既有台账重核逻辑。F04 同时保护条件、错配和来源冲突。 |
 | 证据索引 | runs.b01-live2.browser、db.ledger_coverage、job_attempt、review_issue、runs.checklist-final |
-| 回归入口 | [ai-sglang.spec.ts](../../frontend/tests/real/ai-sglang.spec.ts)、[test_reconciliation.py](../../backend/tests/test_reconciliation.py)、[test_schedule_boundaries.py](../../backend/tests/test_schedule_boundaries.py) |
+| 回归入口 | [ai-sglang.spec.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/ai-sglang.spec.ts)、[test_reconciliation.py](../../backend/tests/test_reconciliation.py)、[test_schedule_boundaries.py](../../backend/tests/test_schedule_boundaries.py) |
 
 <a id="b03"></a>
 ## B03　医生修订、登记和发布
@@ -184,7 +184,7 @@
 | 禁止变化 | 确认、登记、发布、签收和回执不能互相冒充。不得把 comment 作为公开要求。 |
 | 处置及限制 | F05。复用决定理由，增加可选入参，重生成契约并复测。 |
 | 证据索引 | runs.checklist-final.db 的 plan_version、clinical_decision、responsibility、publication、audit 与 browser |
-| 回归入口 | [test_reconciliation.py](../../backend/tests/test_reconciliation.py)、[ai-sglang.spec.ts](../../frontend/tests/real/ai-sglang.spec.ts)、[booking.spec.ts](../../frontend/tests/real/booking.spec.ts) |
+| 回归入口 | [test_reconciliation.py](../../backend/tests/test_reconciliation.py)、[ai-sglang.spec.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/ai-sglang.spec.ts)、[booking.spec.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/booking.spec.ts) |
 
 <a id="b04"></a>
 ## B04　签收、回执、反馈
@@ -203,7 +203,7 @@
 | 禁止变化 | 管理员无单轮次医疗详情，不能为对照四端给管理员开放原文。反馈不产生完成决定。 |
 | 处置及限制 | 原授权流程保留，补强接收前、患者响应和双向反馈断言。 |
 | 证据索引 | runs.checklist-final.browser、db.receipt、activity、responsibility、audit |
-| 回归入口 | [ai-sglang.spec.ts](../../frontend/tests/real/ai-sglang.spec.ts)、[test_access.py](../../backend/tests/test_access.py) |
+| 回归入口 | [ai-sglang.spec.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/ai-sglang.spec.ts)、[test_access.py](../../backend/tests/test_access.py) |
 
 <a id="b05"></a>
 ## B05　预约不等于任务，讨论不等于替代
@@ -223,7 +223,7 @@
 | 禁止变化 | 不得因讨论、单一预约或较宽的项目子串改变原建议或替主管多选一。 |
 | 处置及限制 | F06。前端依服务端同一项目等价口径展示待选项，服务器仍最终校验。 |
 | 证据索引 | runs.checklist-final、b05-live2、booking-green、retry-ui |
-| 回归入口 | [inference.spec.ts](../../frontend/tests/real/inference.spec.ts)、[booking.spec.ts](../../frontend/tests/real/booking.spec.ts)、[test_reconciliation.py](../../backend/tests/test_reconciliation.py) |
+| 回归入口 | [inference.spec.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/inference.spec.ts)、[booking.spec.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/booking.spec.ts)、[test_reconciliation.py](../../backend/tests/test_reconciliation.py) |
 
 <a id="b06"></a>
 ## B06　上传报告不等于完成
@@ -243,7 +243,7 @@
 | 禁止变化 | 左侧稳定、上传成功或护士核对均不能使右侧完成。 |
 | 处置及限制 | F01。清单原句、三个等义反例和正常补充件均复测。 |
 | 证据索引 | runs.checklist-final.generations、browser、db.activity、clinical_decision、control.A02-* |
-| 回归入口 | [inference.spec.ts](../../frontend/tests/real/inference.spec.ts)、[test_manual.py](../../backend/tests/test_manual.py)、[test_evaluation_evidence.py](../../backend/tests/test_evaluation_evidence.py) |
+| 回归入口 | [inference.spec.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/inference.spec.ts)、[test_manual.py](../../backend/tests/test_manual.py)、[test_evaluation_evidence.py](../../backend/tests/test_evaluation_evidence.py) |
 
 <a id="b07"></a>
 ## B07　局部更正和下一轮独立审核
@@ -263,7 +263,7 @@
 | 禁止变化 | 不可把补充件前版当父版，不能因审核未来建议改变本轮。 |
 | 处置及限制 | 保留既有分开审核、核实和登记路径。另以 A05 验证仅改一侧。 |
 | 证据索引 | runs.checklist-final.db.report_version、recommendation、clinical_decision、generations 的 7d1c72cf |
-| 回归入口 | [inference.spec.ts](../../frontend/tests/real/inference.spec.ts)、[test_followup.py](../../backend/tests/test_followup.py)、[test_independent_recommendations.py](../../backend/tests/test_independent_recommendations.py) |
+| 回归入口 | [inference.spec.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/inference.spec.ts)、[test_followup.py](../../backend/tests/test_followup.py)、[test_independent_recommendations.py](../../backend/tests/test_independent_recommendations.py) |
 
 <a id="b08"></a>
 ## B08　核实对照再结案，分开登记下一轮
@@ -282,7 +282,7 @@
 | 禁止变化 | 完成前不能凭名称或相近日期认定同一目标。完成后不得悄悄同步下一轮发布。 |
 | 处置及限制 | F02。重验在办依据及时间精度，保留医生决定顺序。 |
 | 证据索引 | runs.checklist-final.db 和 browser、controls.date-red/date-green1 |
-| 回归入口 | [inference.spec.ts](../../frontend/tests/real/inference.spec.ts)、[test_attribution.py](../../backend/tests/test_attribution.py)、[test_target_integrity.py](../../backend/tests/test_target_integrity.py)、[test_followup.py](../../backend/tests/test_followup.py) |
+| 回归入口 | [inference.spec.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/inference.spec.ts)、[test_attribution.py](../../backend/tests/test_attribution.py)、[test_target_integrity.py](../../backend/tests/test_target_integrity.py)、[test_followup.py](../../backend/tests/test_followup.py) |
 
 <a id="b09"></a>
 ## B09　结案后关键更正
@@ -302,7 +302,7 @@
 | 禁止变化 | 保护受影响公开结果，保留明确不受影响的目标。不得自动撤销下一轮或回填旧结论。 |
 | 处置及限制 | F03。新增矛盾触发复核，错范围撤销不会自动执行。模型多提仍存在。 |
 | 证据索引 | runs.b05-live2 与 checklist-final 的 6b18668d 同摘要输出、db.review_issue、clinical_decision、recommendation |
-| 回归入口 | [inference.spec.ts](../../frontend/tests/real/inference.spec.ts)、[test_target_integrity.py](../../backend/tests/test_target_integrity.py)、[test_followup.py](../../backend/tests/test_followup.py) |
+| 回归入口 | [inference.spec.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/inference.spec.ts)、[test_target_integrity.py](../../backend/tests/test_target_integrity.py)、[test_followup.py](../../backend/tests/test_followup.py) |
 
 <a id="b10"></a>
 ## B10　多目标和时间不串位
@@ -322,7 +322,7 @@
 | 禁止变化 | 不能由模型把未定变正式，不能随意补日、借用另一侧条件或把不同协议视为同一检查。 |
 | 处置及限制 | F04。固定用例及工程防护通过，扩展意图误判保留。 |
 | 证据索引 | runs.b10-live、checklist-final、unseen-schedules、freshSchedule |
-| 回归入口 | [multiple.spec.ts](../../frontend/tests/real/multiple.spec.ts)、[conditions.spec.ts](../../frontend/tests/real/conditions.spec.ts)、[test_schedule_boundaries.py](../../backend/tests/test_schedule_boundaries.py) |
+| 回归入口 | [multiple.spec.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/multiple.spec.ts)、[conditions.spec.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/conditions.spec.ts)、[test_schedule_boundaries.py](../../backend/tests/test_schedule_boundaries.py) |
 
 <a id="c01"></a>
 ## C01　交接与撤权
@@ -341,7 +341,7 @@
 | 禁止变化 | 禁止待交接提前给全量、拒绝即转责、两个当前护士或旧键复活授权。 |
 | 处置及限制 | 复用服务端归属校验，扩展浏览器与 API 回归。 |
 | 证据索引 | runs.permissions-ui1.db.handover、responsibility、execution_task、audit |
-| 回归入口 | [lifecycle.spec.ts](../../frontend/tests/real/lifecycle.spec.ts)、[test_access.py](../../backend/tests/test_access.py) |
+| 回归入口 | [lifecycle.spec.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/lifecycle.spec.ts)、[test_access.py](../../backend/tests/test_access.py) |
 
 <a id="c02"></a>
 ## C02　撤回、重新发布与解绑
@@ -360,7 +360,7 @@
 | 禁止变化 | 禁止旧安排、院内说明、提醒和旧缓存被恢复，不能把首版回执搬给新版。 |
 | 处置及限制 | F07。优先取消无缓存的在途查询，再按现权限失效重读，脱敏和鉴权仍在后端。 |
 | 证据索引 | runs.revoke-green1、permissions-ui1 的 db.publication、receipt、audit。首测日志 revoke-first |
-| 回归入口 | [revocation.spec.ts](../../frontend/tests/real/revocation.spec.ts)、[test_lifecycle.py](../../backend/tests/test_lifecycle.py)、[test_access.py](../../backend/tests/test_access.py) |
+| 回归入口 | [revocation.spec.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/revocation.spec.ts)、[test_lifecycle.py](../../backend/tests/test_lifecycle.py)、[test_access.py](../../backend/tests/test_access.py) |
 
 <a id="c03"></a>
 ## C03　角色与档案隔离
@@ -379,7 +379,7 @@
 | 禁止变化 | 不通过菜单隐藏实现授权，管理员不能从队列、日志或统计获得医疗内容。 |
 | 处置及限制 | 复用服务端会话、科室、责任和绑定范围。补充空提取只给获准医生的字段投影。 |
 | 证据索引 | runs.permissions-ui1、fixture-release、checklist-final.browser，数据库细粒度断言见测试 |
-| 回归入口 | [test_access.py](../../backend/tests/test_access.py)、[test_model_monitor.py](../../backend/tests/test_model_monitor.py)、[admin.spec.ts](../../frontend/tests/real/admin.spec.ts)、[queue.spec.ts](../../frontend/tests/real/queue.spec.ts) |
+| 回归入口 | [test_access.py](../../backend/tests/test_access.py)、[test_model_monitor.py](../../backend/tests/test_model_monitor.py)、[admin.spec.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/admin.spec.ts)、[queue.spec.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/queue.spec.ts) |
 
 <a id="c04"></a>
 ## C04　重复提交与旧版本冲突
@@ -398,7 +398,7 @@
 | 禁止变化 | 旧键不绕过撤权，重复点击不得创建第二个有效任务。 |
 | 处置及限制 | 扩展冲突码、审计、幂等键、丢包、前端双击及过期表单的自动断言。 |
 | 证据索引 | runs.retry-ui、fixture-queue1、checklist-final.db.clinical_decision |
-| 回归入口 | [booking.spec.ts](../../frontend/tests/real/booking.spec.ts)、[queue.spec.ts](../../frontend/tests/real/queue.spec.ts)、[identity.spec.ts](../../frontend/tests/real/identity.spec.ts)、[inference.spec.ts](../../frontend/tests/real/inference.spec.ts)、[test_reconciliation.py](../../backend/tests/test_reconciliation.py)、[test_followup.py](../../backend/tests/test_followup.py)、[test_guards.py](../../backend/tests/test_guards.py) |
+| 回归入口 | [booking.spec.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/booking.spec.ts)、[queue.spec.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/queue.spec.ts)、[identity.spec.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/identity.spec.ts)、[inference.spec.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/inference.spec.ts)、[test_reconciliation.py](../../backend/tests/test_reconciliation.py)、[test_followup.py](../../backend/tests/test_followup.py)、[test_guards.py](../../backend/tests/test_guards.py) |
 
 <a id="c05"></a>
 ## C05　旧推理晚到
@@ -418,7 +418,7 @@
 | 禁止变化 | 禁止旧候选写回、过期核查再生或覆盖现版。 |
 | 处置及限制 | 真实生成时序已形成，独立演练与完整清单复核一致。 |
 | 证据索引 | runs.c05-live 的 posts、generations、db.job_attempt、report_version、candidate_set、review_issue |
-| 回归入口 | [ai-sglang.spec.ts](../../frontend/tests/real/ai-sglang.spec.ts)、[test_worker_recovery.py](../../backend/tests/test_worker_recovery.py) |
+| 回归入口 | [ai-sglang.spec.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/ai-sglang.spec.ts)、[test_worker_recovery.py](../../backend/tests/test_worker_recovery.py) |
 
 <a id="d01"></a>
 ## D01　关闭推理与模型不可用
@@ -437,7 +437,7 @@
 | 禁止变化 | 未停用户服务，未回退到替身，未把技术失败解释为未提及或无建议。 |
 | 处置及限制 | 原配置隔离和人工办理路径有效。 |
 | 证据索引 | recovery.outage/manual/after/recovered、runs.recovery1、unavailable-release、manual-final |
-| 回归入口 | [manual.spec.ts](../../frontend/tests/real/manual.spec.ts)、[outage.spec.ts](../../frontend/tests/real/outage.spec.ts)、[test_model_monitor.py](../../backend/tests/test_model_monitor.py) |
+| 回归入口 | [manual.spec.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/manual.spec.ts)、[outage.spec.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/outage.spec.ts)、[test_model_monitor.py](../../backend/tests/test_model_monitor.py) |
 
 <a id="d02"></a>
 ## D02　输出异常与 Worker 恢复
@@ -456,7 +456,7 @@
 | 禁止变化 | 错误响应不得变业务事实，日志与管理响应不得带未脱敏原文，不重复生成或恢复过期结果。 |
 | 处置及限制 | F09 提高空提取可见性。受控测试不计模型成绩。 |
 | 证据索引 | transport、workerCrash、runs.fixture-queue1、empty-chrome1、模型报告异常表 |
-| 回归入口 | [test_provider_boundaries.py](../../backend/tests/test_provider_boundaries.py)、[test_worker_recovery.py](../../backend/tests/test_worker_recovery.py)、[test_model_monitor.py](../../backend/tests/test_model_monitor.py)、[queue.spec.ts](../../frontend/tests/real/queue.spec.ts) |
+| 回归入口 | [test_provider_boundaries.py](../../backend/tests/test_provider_boundaries.py)、[test_worker_recovery.py](../../backend/tests/test_worker_recovery.py)、[test_model_monitor.py](../../backend/tests/test_model_monitor.py)、[queue.spec.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/queue.spec.ts) |
 
 <a id="d03"></a>
 ## D03　监控数字是否可信
@@ -475,7 +475,7 @@
 | 禁止变化 | 不将服务可达算成功、响应算保存、历史事项算当前或关联决定当全部。 |
 | 处置及限制 | 保留计数定义，增加逐节点真实页面与后台核验。 |
 | 证据索引 | runs.b01-live2.browser、posts、generations、db，runs.checklist-final |
-| 回归入口 | [ai-sglang.spec.ts](../../frontend/tests/real/ai-sglang.spec.ts)、[test_model_monitor.py](../../backend/tests/test_model_monitor.py) |
+| 回归入口 | [ai-sglang.spec.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/ai-sglang.spec.ts)、[test_model_monitor.py](../../backend/tests/test_model_monitor.py) |
 
 <a id="d04"></a>
 ## D04　完整性、迁移与交付

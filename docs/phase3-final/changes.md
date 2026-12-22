@@ -23,11 +23,11 @@
 | 新增 | [docs/phase3-final/demo.md](../../docs/phase3-final/demo.md) |
 | 新增 | [docs/phase3-final/evidence.json](../../docs/phase3-final/evidence.json) |
 | 新增 | [docs/phase3-final/model.md](../../docs/phase3-final/model.md) |
-| 新增 | [frontend/tests/real/booking.spec.ts](../../frontend/tests/real/booking.spec.ts) |
-| 新增 | [frontend/tests/real/checklist.ts](../../frontend/tests/real/checklist.ts) |
-| 新增 | [frontend/tests/real/conditions.spec.ts](../../frontend/tests/real/conditions.spec.ts) |
-| 新增 | [frontend/tests/real/queue.spec.ts](../../frontend/tests/real/queue.spec.ts) |
-| 新增 | [frontend/tests/real/revocation.spec.ts](../../frontend/tests/real/revocation.spec.ts) |
+| 新增 | [frontend/tests/real/booking.spec.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/booking.spec.ts) |
+| 新增 | [frontend/tests/real/checklist.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/checklist.ts) |
+| 新增 | [frontend/tests/real/conditions.spec.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/conditions.spec.ts) |
+| 新增 | [frontend/tests/real/queue.spec.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/queue.spec.ts) |
+| 新增 | [frontend/tests/real/revocation.spec.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/revocation.spec.ts) |
 | 新增 | [scripts/verify_acceptance.py](../../scripts/verify_acceptance.py) |
 
 ## 本轮修改（34）
@@ -53,20 +53,20 @@
 | ?? | [backend/tests/test_schedule_boundaries.py](../../backend/tests/test_schedule_boundaries.py) |
 | M | [backend/tests/test_target_integrity.py](../../backend/tests/test_target_integrity.py) |
 | M | [docs/development.md](../../docs/development.md) |
-| M | [frontend/contracts/openapi.yaml](../../frontend/contracts/openapi.yaml) |
-| HEAD | [frontend/src/components/business/Arrangements.tsx](../../frontend/src/components/business/Arrangements.tsx) |
-| M | [frontend/src/components/business/DoctorActions.tsx](../../frontend/src/components/business/DoctorActions.tsx) |
-| M | [frontend/src/components/business/JobQueue.tsx](../../frontend/src/components/business/JobQueue.tsx) |
-| HEAD | [frontend/src/contracts/phase2.ts](../../frontend/src/contracts/phase2.ts) |
-| M | [frontend/src/contracts/rules.ts](../../frontend/src/contracts/rules.ts) |
-| M | [frontend/src/hooks/data.ts](../../frontend/src/hooks/data.ts) |
-| M | [frontend/src/pages/doctor/PlanForm.tsx](../../frontend/src/pages/doctor/PlanForm.tsx) |
-| M | [frontend/tests/real/actions.ts](../../frontend/tests/real/actions.ts) |
-| ?? | [frontend/tests/real/ai-sglang.spec.ts](../../frontend/tests/real/ai-sglang.spec.ts) |
-| M | [frontend/tests/real/inference.spec.ts](../../frontend/tests/real/inference.spec.ts) |
-| HEAD | [frontend/tests/real/lifecycle.spec.ts](../../frontend/tests/real/lifecycle.spec.ts) |
-| ?? | [frontend/tests/real/multiple.spec.ts](../../frontend/tests/real/multiple.spec.ts) |
-| M | [inference/README.md](../../inference/README.md) |
+| M | [frontend/contracts/openapi.yaml](https://github.com/RadLoop-Team/frontend/blob/main/contracts/openapi.yaml) |
+| HEAD | [frontend/src/components/business/Arrangements.tsx](https://github.com/RadLoop-Team/frontend/blob/main/src/components/business/Arrangements.tsx) |
+| M | [frontend/src/components/business/DoctorActions.tsx](https://github.com/RadLoop-Team/frontend/blob/main/src/components/business/DoctorActions.tsx) |
+| M | [frontend/src/components/business/JobQueue.tsx](https://github.com/RadLoop-Team/frontend/blob/main/src/components/business/JobQueue.tsx) |
+| HEAD | [frontend/src/contracts/phase2.ts](https://github.com/RadLoop-Team/frontend/blob/main/src/contracts/phase2.ts) |
+| M | [frontend/src/contracts/rules.ts](https://github.com/RadLoop-Team/frontend/blob/main/src/contracts/rules.ts) |
+| M | [frontend/src/hooks/data.ts](https://github.com/RadLoop-Team/frontend/blob/main/src/hooks/data.ts) |
+| M | [frontend/src/pages/doctor/PlanForm.tsx](https://github.com/RadLoop-Team/frontend/blob/main/src/pages/doctor/PlanForm.tsx) |
+| M | [frontend/tests/real/actions.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/actions.ts) |
+| ?? | [frontend/tests/real/ai-sglang.spec.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/ai-sglang.spec.ts) |
+| M | [frontend/tests/real/inference.spec.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/inference.spec.ts) |
+| HEAD | [frontend/tests/real/lifecycle.spec.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/lifecycle.spec.ts) |
+| ?? | [frontend/tests/real/multiple.spec.ts](https://github.com/RadLoop-Team/frontend/blob/main/tests/real/multiple.spec.ts) |
+| M | [inference/README.md](https://github.com/RadLoop-Team/inference/blob/main/README.md) |
 | M | [scripts/handoff.py](../../scripts/handoff.py) |
 
 ## 原样复用（300）
