@@ -10,7 +10,7 @@
 | 用独立数据库办理一轮 | [真实后端](#真实后端) | Python 3.11、Docker |
 | 验证真实提取 | [本机 SGLang](#本机-sglang) | 真实后端和本机模型服务 |
 
-请先取得三个仓库的读取权限并完成 GitHub 认证。首次克隆后，从仓库根目录执行所选模式的命令。
+三个公开仓库可直接读取。递归克隆后，从 backend 根目录执行所选模式的命令。已有克隆先[核对固定版本](team/README.md#首次联调)。
 
 ```bash
 git clone --recurse-submodules https://github.com/RadLoop-Team/backend.git

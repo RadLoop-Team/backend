@@ -1,6 +1,8 @@
 # RadLoop-Team 协作与联调
 
-三个私有仓库各自使用 main 和任务分支。Developers 团队对三个仓库有写入权。使用本人获授权的 GitHub 账号，不在 URL 或配置文件中保存口令。每次变更经 PR 审查，禁止强推。只用虚构病例。
+四个人按任务自由选仓，可以一起改同一仓，也可以跨仓协作。旧任务书和阶段记录里的编号只说明当时分工。三个仓库都可以公开读取，写入沿用已有权限。
+
+日常从所选仓库最新的 `main` 开任务分支，向该仓 `main` 提 PR，说明改动和验证结果。审查差异，等现有 CI 全绿再合并。仅改独立仓的文档无需更新联调版本。保留他人改动和历史，不强推。只提交虚构案例，不上传凭据、本机配置或真实病历。
 
 | 仓库 | 日常开发 | 跨仓接口 |
 | --- | --- | --- |
@@ -10,27 +12,30 @@
 
 ## 首次联调
 
-在 Linux 或 WSL 已配置 GitHub 的 HTTPS 凭据后运行。若使用 GitHub CLI，可通过 `gh auth setup-git` 配置 Git。已克隆但目录为空时只需在 backend 根目录执行第三行和第四行。
+按 [backend 快速开始](../../README.md#快速开始)递归克隆、安装依赖并启动。backend 记录了两个子模块各自的完整提交号。单独克隆的 frontend 或 inference 及其 `main` 后续变化都不会自动进入这套联调环境。
+
+已有克隆先确认主仓与两个子模块中没有待保存的工作。在 backend 的 `main` 上同步，或在新目录重新递归克隆。
 
 ```bash
-git clone --recurse-submodules https://github.com/RadLoop-Team/backend.git
-cd backend
+git pull --ff-only
 git submodule update --init --recursive
 git submodule status
+python3.11 -B -m scripts.pins
 ```
 
-接着按[快速开始](../quickstart.md)安装 Python 和 Node 依赖。已有干净工作区同步主线时依次执行 `git pull --ff-only` 和 `git submodule update --init --recursive`。更新前检查三个工作区的改动，切勿覆盖本地工作。仅开发前端或推理可直接单独克隆对应仓库。
+`git submodule status` 中 `-` 表示尚未初始化，`+` 表示与记录的版本不同，`U` 表示有冲突。先核对本地改动。`scripts.pins` 检查 Git 暂存区里的两个引用与工作流所用 SHA 是否一致。复现指定组合时，在干净副本中切到对应的 backend 提交，再执行上面后三行。
 
 ## 联动修改
 
 1. 后端任务在 backend 根目录开分支。前端或推理任务在相应仓库开分支，子模块默认处于分离头状态，修改前先切到新分支。不要在 backend 提交子模块内的业务文件。
 2. 接口变更先约定兼容期，关联三个仓库中相关的 PR。先提交兼容的新契约或提供方，确认其 CI 通过且提交已进入对应 main。必要时分两次集成再去掉旧读取路径。
-3. 在干净的 backend 集成分支中，按下例只更新所需模块。将示例中的 SHA 替换为审查过的完整提交号。两个模块需要同时更新时，在同一 PR 暂存两个引用。
+3. 在干净的 backend 集成分支中，按下例只更新所需模块。输入已审查且已合入 frontend 主线的完整提交号。更新推理时把命令中的 frontend 换为 inference。两个模块需要同时更新时，在同一 PR 暂存两个引用。
 
 ```bash
 git switch -c integration/update-frontend
 git -C frontend fetch origin main
-git -C frontend switch --detach <完整提交SHA>
+read -r -p "frontend 提交 SHA " revision
+git -C frontend switch --detach "$revision"
 git add frontend
 python -m scripts.pins --update
 git add .github/workflows/radloop.yml
@@ -43,6 +48,6 @@ git diff --cached --submodule=log
 
 ## CI 与原项目
 
-frontend、inference 的私有 Actions 对组织内私有仓库共享。backend 使用完整 SHA 加载两个源码导出动作，核对 Git 链接，工作流只读，无需个人令牌或部署密钥。审核子模块更新时同时审查导出动作和工作流。未来增加外部协作者前请重新核对组织内的 Actions 可见范围。
+[frontend](https://github.com/RadLoop-Team/frontend/actions) 检查契约、构建与页面流程，[inference](https://github.com/RadLoop-Team/inference/actions) 检查离线样例与 Schema。[backend](../../.github/workflows/radloop.yml) 按完整 SHA 加载两个仓库的源码导出动作，验证版本、交接、数据库、API、Worker 和四端流程。更新固定版本时一并审查导出动作与工作流。
 
 [原仓基线](https://github.com/sailtflores400-web/RadLoop/tree/93176eaca90788ae7c66d5c6ba8351510996028f) 保留完整提交、发布版、分支和历史 PR。拆分后各仓按路径保留历史，提交号会变化。原仓未合并的 PR 继续在那里审阅，后续按需单独移植，避免重复合并。旧阶段分工见[历史说明](https://github.com/sailtflores400-web/RadLoop/blob/93176eaca90788ae7c66d5c6ba8351510996028f/docs/team/README.md)。
