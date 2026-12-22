@@ -1,4 +1,4 @@
-# RadLoop 影迹 · 后端与三仓联调
+# <img src="https://raw.githubusercontent.com/RadLoop-Team/frontend/07725a5529ca748312fd0082750c2959c4833073/public/logo.svg" width="40" height="40" align="absmiddle" alt=""> RadLoop 影迹 · 后端与三仓联调
 
 FastAPI 负责随访计划、任务、权限和医生审核，PostgreSQL 保存业务记录与证据版本。Worker 调用推理模块，系统对照执行台账、预约和有效任务，提示疑似漏登。是否补证或结案由主管医生决定。
 
