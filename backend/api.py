@@ -169,7 +169,7 @@ def create_app(config=None, static=False):
             operation_id=name,
         )
     if static:
-        dist = ROOT / "frontend/dist"
+        dist = ROOT.parent / "frontend/dist"
         app.mount("/assets", StaticFiles(directory=dist / "assets"))
 
         @app.get("/{path:path}")

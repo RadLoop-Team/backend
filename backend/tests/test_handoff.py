@@ -45,7 +45,9 @@ def test_http_handoff(database, monkeypatch, tmp_path, protocol):
         records.append(json.loads(body["messages"][1]["content"]) if chat else body)
         if records[-1] != sample("schedule"):
             return 422, b"", 0
-        result = (ROOT / "inference/examples/responses/schedule.json").read_bytes()
+        result = (
+            ROOT.parent / "inference/examples/responses/schedule.json"
+        ).read_bytes()
         if chat:
             message = {"role": "assistant", "content": result.decode()}
             result = json.dumps(

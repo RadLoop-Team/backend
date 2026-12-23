@@ -10,13 +10,13 @@
 
 **第二步，验证独立接手。** 读 docs/team/README.md、docs/development.md。检查 git rev-parse --show-toplevel、git remote -v、git status --short --branch、git rev-parse HEAD 和已暂存、未暂存、未跟踪清单，汇报时隐去敏感地址。确认仓库为 sailtflores400-web/RadLoop，从负责人给出的 feature/phase2-backend 交付完整 SHA 建 fix/phase2-review。核对其在交付历史中。已有本人修复分支时核对起点，禁止覆盖。工作区有其他成果时保留，改用独立目录。没有明确起点时先验证分支与负责人交接清单，不能擅自选 main 或猜提交。不得 reset、clean、restore、stash、强推或改写历史。只在环境确实缺必需依赖时处理具体问题。
 
-在仓库根激活已有虚拟环境，执行 (cd frontend && npm run build)，python -m scripts.demo --no-worker。按手册 B 用终端私下设置虚构员工口令，在回环地址验证系统，自动操作也可用 python -m scripts.demo --browser --no-worker。先做 T1 基线。按模式 C 另建仅本人使用的独立卷，验证关闭 API、Worker 及数据库后重新启动仍能读同一记录。不能把临时库退出销毁当作持久化失败。把缺少统一开发入口作为优先复核项，若需补齐，限定最小的隔离开发工具、检查及文档，保护已有数据，不增设生产部署体系。
+在仓库根激活已有虚拟环境，执行 (cd ../frontend && npm run build)，python -m scripts.demo --no-worker。按手册 B 用终端私下设置虚构员工口令，在回环地址验证系统，自动操作也可用 python -m scripts.demo --browser --no-worker。先做 T1 基线。按模式 C 另建仅本人使用的独立卷，验证关闭 API、Worker 及数据库后重新启动仍能读同一记录。不能把临时库退出销毁当作持久化失败。把缺少统一开发入口作为优先复核项，若需补齐，限定最小的隔离开发工具、检查及文档，保护已有数据，不增设生产部署体系。
 
 **第三步，数据库专项审计。** 读 docs/database.md、docs/architecture.md、backend/models、backend/migrations/versions 和 backend/db.py。从业务事件检查对象身份、生命周期、基数、引用完整性、外键、条件唯一性、轮次、版本、历史、索引与查询计划。核实 ORM 与 Alembic 一致、空库初始化、错版拒绝就绪、增量升级和旧数据保留、持久化重启、医疗依据追溯、幂等、条件更新、并发和回滚。重点对照 docs/observations.md 的 A1–A6，分别核对计划来源、复查材料和医生快照。39 张表是基线计数。仅在原结构确实表达不了必要事实时提出设计理由、兼容和恢复方案，实施最小增量迁移并补升级保留测试。禁止覆盖历史或擅自执行不可逆数据处理。
 
 **第四步，后端专项审计。** 追 FastAPI 注册、backend/contracts.py、backend/services/dispatch.py、core、scope、views、业务服务及 backend/worker.py。按会话、角色、科室、主管关系、档案绑定、版本和实际责任核查列表、统计、详情、原文、附件、历史与写入。检查输入输出、状态机、撤权、重复请求与异载荷、事务完整性、并发、错误语义、日志脱敏、关键审计、Worker 租约和恢复。验证候选保存后失败仅重核，迟到不覆盖。核对 frontend/src/contracts、生成 OpenAPI 和实际请求响应。
 
-**第五步，逐身份独立实测。** 仅以真实前后端和隔离 PostgreSQL 验收本轮。先管理员配置组织、账号、值守与协调授权，再完整走医生、护士、患者，回到管理员核对运行与脱敏审计，最后跨身份串联。逐项补足 docs/observations.md 末尾尚未人工验收的操作。执行 T1 至 T6。T2、T3 使用 python -m scripts.demo --config inference/examples/fixture.toml，严格按原文、日期、版本和目标关联操作。查看授权前后的原始响应，记录预期、数据库增量、禁止改变项、审计和脱敏证据。用紧凑桌面及患者移动端复测刷新、退出换号、双窗口、越权、并发和迟到。区分第一阶段 Mock、真实业务 HTTP、fixture 候选和未接入模型。不要通过直接写入期望终态证明业务成功。
+**第五步，逐身份独立实测。** 仅以真实前后端和隔离 PostgreSQL 验收本轮。先管理员配置组织、账号、值守与协调授权，再完整走医生、护士、患者，回到管理员核对运行与脱敏审计，最后跨身份串联。逐项补足 docs/observations.md 末尾尚未人工验收的操作。执行 T1 至 T6。T2、T3 使用 python -m scripts.demo --config ../inference/examples/fixture.toml，严格按原文、日期、版本和目标关联操作。查看授权前后的原始响应，记录预期、数据库增量、禁止改变项、审计和脱敏证据。用紧凑桌面及患者移动端复测刷新、退出换号、双窗口、越权、并发和迟到。区分第一阶段 Mock、真实业务 HTTP、fixture 候选和未接入模型。不要通过直接写入期望终态证明业务成功。
 
 **第六步，按实证修复。** 对每个问题先加可失败的自动化反例，确认根因后做最小修复、复测并检查邻近反例。记录业务背景、步骤、根因、影响范围、方案、实际改动、回归和结果。P0 为泄露、越权、数据丢失、错误关联、错误医疗决定、严重事务或不可恢复问题。P1 为核心中断、状态、责任或版本错误和跨端不一致。P0、P1 优先。P2 为明显影响使用的表单、提示及流程引导，在不改业务规则的前提下处理。P3 为一般体验和长期扩展，按收益和风险决定。负责人观察需逐条分为已确认缺陷、待复现风险、制度待确认、体验改进、正常限制或尚未人工验收。不得擅自确定医疗制度、临床时限或正式判断规则。前端修复先与 1、4 号协调接口及模块边界。
 
@@ -28,14 +28,14 @@
 
 ```bash
 . .venv/bin/activate
-inference/check.sh
-ruff check backend scripts inference
-ruff format --check backend scripts inference
-python -m pytest -q backend/tests inference/tests --api-coverage
+sh ../inference/check.sh
+ruff check backend scripts ../inference
+ruff format --check backend scripts ../inference
+python -m pytest -q backend/tests ../inference/tests --api-coverage
 python -m scripts.handoff
-(cd frontend && npm run check && npm run typecheck && npm test && npm run test:contract && npm run build && npm run test:production && npm run e2e)
+(cd ../frontend && npm run check && npm run typecheck && npm test && npm run test:contract && npm run build && npm run test:production && npm run e2e)
 python -m scripts.demo --browser --no-worker
-python -m scripts.demo --browser --config inference/examples/fixture.toml
+python -m scripts.demo --browser --config ../inference/examples/fixture.toml
 git diff --check
 git diff --cached --check
 git status --short

@@ -1,6 +1,6 @@
 # 影迹协作规则
 
-先读 [README](README.md)、[业务与授权](docs/business.md)、[标准案例](docs/phase2-acceptance.md) 和涉及的业务契约。无需聊天记录。本仓使用两个固定版本的子模块，按[团队基线](docs/team/README.md)开分支。保留本人的未提交工作和其他成员成果，默认通过 PR 审查，禁止强推、改写共享历史、自动合并 main。历史任务书只供追溯。改动子模块前在对应仓库开分支，联调提交和 CI 引用必须一致。推理技术说明见[推理入口](https://github.com/RadLoop-Team/inference/blob/main/README.md)。
+先读 [README](README.md)、[业务与授权](docs/business.md)、[标准案例](docs/phase2-acceptance.md) 和涉及的业务契约。无需聊天记录。三仓平级开发，联调版本由 integration.lock.json 固定，按[团队基线](docs/team/README.md)开分支。保留本人的未提交工作和其他成员成果，默认通过 PR 审查，禁止强推、改写共享历史、自动合并 main。历史任务书只供追溯。在各仓独立开分支，正式交接前用 python -m scripts.pins 核对平级仓库 HEAD。推理技术说明见[推理入口](https://github.com/RadLoop-Team/inference/blob/main/README.md)。
 
 ## 先明确业务，再设计实现
 
@@ -27,6 +27,6 @@
 
 - 第一阶段只有 frontend。保留路由、布局、Arco 主题、类型与 Service。页面经业务 Service 访问统一 HTTP 层。前端模拟认证、业务和推理留在 src/mocks，构建时禁止引入。1 号维护患者与公共前端，4 号维护医护及管理端。
 - 2 号维护 backend、PostgreSQL 迁移、授权、业务事务、Worker、核对与依据。变更业务边界同步审查 frontend/src/contracts、生成 OpenAPI、后端与测试。患者只读本人获准发布内容及授权进度。关键写入重验幂等、版本和当前责任。
-- 3 号维护提供方，2、3 号共管 inference/contract.py。先运行 `inference/check.sh`。禁止浏览器访问模型、推理服务访问业务库、AI 决定医疗终态。区分未提及、资料不足、技术失败，保留关闭推理的人工路径。禁止把测试替身当作真实能力、改科研答案换取通过。
+- 3 号维护提供方，2、3 号共管 inference/contract.py。先运行 `sh ../inference/check.sh`。禁止浏览器访问模型、推理服务访问业务库、AI 决定医疗终态。区分未提及、资料不足、技术失败，保留关闭推理的人工路径。禁止把测试替身当作真实能力、改科研答案换取通过。
 - 只用虚构案例、隔离数据库与独立端口。禁止提交病历、真实账号、口令、密钥、私人配置、数据卷及含隐私的截图。禁止演示凭据用于真实系统。保护历史与他人环境。
 - 跨模块先协调，先复现再最小修复。按[运行手册](docs/development.md)执行适用的迁移、后端、推理、架构、契约、类型、构建、生产冒烟及浏览器测试。在 PR 中说明实际结果、失败、风险及未测范围。

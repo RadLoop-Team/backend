@@ -28,15 +28,31 @@ from .isolate import postgres
 
 
 @contextmanager
-def process(module, *args, pass_fds=()):
-    p = subprocess.Popen(
-        [sys.executable, "-m", module, *args], cwd=ROOT, pass_fds=pass_fds
-    )
+def process(module, *args, listener=None):
+    command_line = [sys.executable, "-m", module, *args]
+    options = {}
+    if listener is not None:
+        if os.name == "nt":
+            command_line.append("--shared-listener")
+            options["stdin"] = subprocess.PIPE
+        else:
+            command_line.extend(["--listener", str(listener.fileno())])
+            options["pass_fds"] = (listener.fileno(),)
+    elif os.name == "nt" and module == "backend.worker":
+        command_line.append("--stop-on-eof")
+        options["stdin"] = subprocess.PIPE
+    p = subprocess.Popen(command_line, cwd=ROOT, **options)
     try:
+        if listener is not None and p.stdin is not None:
+            with p.stdin:
+                p.stdin.write(listener.share(p.pid))
         yield p
     finally:
         if p.poll() is None:
-            p.terminate()
+            if p.stdin is not None and not p.stdin.closed:
+                p.stdin.close()
+            else:
+                p.terminate()
             try:
                 p.wait(10)
             except subprocess.TimeoutExpired:
@@ -52,14 +68,11 @@ def running(port, worker, *, api_only=False):
         listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         listener.bind(("127.0.0.1", port))
         listener.listen()
-        fd = listener.fileno()
         base = f"http://127.0.0.1:{listener.getsockname()[1]}"
         with process(
             "backend.server",
-            "--listener",
-            str(fd),
             *(["--api-only"] if api_only else []),
-            pass_fds=(fd,),
+            listener=listener,
         ) as p:
             listener.close()
             opener = build_opener(ProxyHandler({}))
@@ -138,14 +151,15 @@ def browser(base, password, mode, *, chrome=None):
     with TemporaryDirectory(prefix="radloop-browser-") as output:
         subprocess.run(
             [
-                "node_modules/.bin/playwright",
+                "node",
+                "node_modules/@playwright/test/cli.js",
                 "test",
                 "--config",
                 "playwright.real.config.ts",
                 "--output",
                 output,
             ],
-            cwd=ROOT / "frontend",
+            cwd=ROOT.parent / "frontend",
             env=env,
             check=True,
         )

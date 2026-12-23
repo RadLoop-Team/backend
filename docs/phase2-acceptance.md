@@ -31,7 +31,7 @@ python -m scripts.demo --port 18182 --no-worker
 ## T2 · 无计划的独立报告如何进入待办
 
 ```bash
-python -m scripts.demo --port 18182 --config inference/examples/fixture.toml
+python -m scripts.demo --port 18182 --config ../inference/examples/fixture.toml
 ```
 
 做公共准备，暂不建病例单或计划。以下文字直接复制内容，保留内部换行、空格、中文标点，去掉代码块末尾额外换行。两份独立原件均为首次签发 V1，选择相同目标、`胸部 CT`、`虚构院`。文档编号用来追溯，不参与替身猜测。

@@ -3,10 +3,11 @@
 import logging
 import os
 import signal
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 from datetime import timedelta
-from threading import Event
+from threading import Event, Thread
 
 from sqlalchemy import and_, or_, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
@@ -274,6 +275,14 @@ def main():
     stop = Event()
     for sig in (signal.SIGINT, signal.SIGTERM):
         signal.signal(sig, lambda *_: stop.set())
+
+    if sys.argv[1:] == ["--stop-on-eof"]:
+        # Windows TerminateProcess bypasses signal handlers and lease cleanup.
+        def watch_parent():
+            os.read(sys.stdin.fileno(), 1)
+            stop.set()
+
+        Thread(target=watch_parent, daemon=True).start()
 
     def consume():
         while not stop.is_set():

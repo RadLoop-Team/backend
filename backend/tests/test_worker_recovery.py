@@ -57,7 +57,7 @@ def test_worker_timeout_then_success(database):
         received.append(json.loads(data))
         return (
             200,
-            (ROOT / "inference/examples/responses/schedule.json").read_bytes(),
+            (ROOT.parent / "inference/examples/responses/schedule.json").read_bytes(),
             0.18 if len(received) == 1 else 0,
         )
 
@@ -218,7 +218,7 @@ def test_context_change_and_reuse(ai, database):
     def answer(payload, config):
         received.append(json.loads(payload))
         output = json.loads(
-            (ROOT / "inference/examples/responses/evaluation.json").read_bytes()
+            (ROOT.parent / "inference/examples/responses/evaluation.json").read_bytes()
         )
         for item in output["candidates"]:
             for quote in item["evidence"]:

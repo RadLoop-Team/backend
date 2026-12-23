@@ -6,7 +6,7 @@
 
 1. 先读[项目入口](../../README.md)、[规则](../../AGENTS.md)、[四端业务](../business.md)、[负责人观察](../observations.md)和[案例](../phase2-acceptance.md)。用自己的话复述一轮随访。
 2. 按[团队分支指南](README.md)从负责人交付的 `feature/phase2-backend` 完整 SHA 建 `fix/phase2-review`。记录实际起点。不要从旧 main 开本轮修复。
-3. 按[开发手册 B](../development.md)启动。首次准备依赖后执行 `(cd frontend && npm run build)` 和 `python -m scripts.demo --no-worker`。先做 T1，检查人工作业，再读[架构](../architecture.md)和[数据关系](../database.md)。模式 C 验证数据库重启。
+3. 按[开发手册 B](../development.md)启动。首次准备依赖后执行 `(cd ../frontend && npm run build)` 和 `python -m scripts.demo --no-worker`。先做 T1，检查人工作业，再读[架构](../architecture.md)和[数据关系](../database.md)。模式 C 验证数据库重启。
 4. 按 T2、T3 从标准原文复现漏登核查和多轮，再做 T4、T5、T6。用[完整 Codex 执行指令](02-codex.md)组织实施。记录初始条件、证据及预期，先写能复现的测试，再最小修复和回归。
 5. 交付个人分支、可复现测试、增量迁移与兼容说明（如有）、脱敏报告、未解决的风险和建议合并条件。由你本人决定提交与推送。
 

@@ -50,7 +50,7 @@ def test_rerun_conflict_fences_then_restores_with_history(ai, api, database):
     pid, url, _doc, _link, issue, rec = pending(ai, api, database)
     another = rerun(ai, issue["jobId"])
     response = json.loads(
-        (ROOT / "inference/examples/responses/addendum.json").read_bytes()
+        (ROOT.parent / "inference/examples/responses/addendum.json").read_bytes()
     )
     other = deepcopy(response["candidates"][0])
     other["next"]["timing"]["value"] = "2027-09"

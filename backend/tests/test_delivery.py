@@ -29,35 +29,49 @@ def test_untracked_sources_and_private_files(tmp_path, monkeypatch, capsys):
         path = tmp_path / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("synthetic")
-    extra = b"\0".join(name.encode() for name in sorted(public | other))
-    monkeypatch.setattr(handoff, "ROOT", tmp_path)
-    monkeypatch.setattr(
-        handoff.subprocess, "check_output", Mock(side_effect=[b"", extra])
-    )
-    assert {str(p) for p in handoff.manifest()} == public
-    assert "frontend/tests/unknown.json" in capsys.readouterr().err
+    selected = set()
+    for prefix in (Path("."), Path("frontend"), Path("inference")):
+        items = []
+        for path in map(Path, public | other):
+            repo = path.parts[0] if path.parts[0] in {"frontend", "inference"} else "."
+            if prefix == Path(repo):
+                items.append(path.relative_to(prefix).as_posix().encode())
+        extra = b"\0".join(items)
+        monkeypatch.setattr(
+            handoff.subprocess, "check_output", Mock(side_effect=[b"", extra])
+        )
+        selected.update(
+            p.as_posix() for p in handoff.repository_files(tmp_path / prefix, prefix)
+        )
+    assert selected == {
+        name if name.startswith(("frontend/", "inference/")) else "backend/" + name
+        for name in public
+    }
+    assert "unknown.json" in capsys.readouterr().err
 
 
 def test_handoff_rejects_local_override_and_symlink(tmp_path, monkeypatch):
-    monkeypatch.setattr(handoff, "ROOT", tmp_path)
-    mode = tmp_path / "frontend/.env.production"
-    mode.parent.mkdir()
-    mode.write_bytes(b"override")
     source = tmp_path / "scripts/invalid.py"
     source.parent.mkdir()
-    source.symlink_to(mode)
-    answers = [
-        b"frontend/.env.production",
-        b"",
-        b"original",
-        b"",
-        b"scripts/invalid.py",
-    ]
+    target = tmp_path / "private.txt"
+    target.touch()
+    try:
+        source.symlink_to(target)
+    except OSError as exc:
+        if getattr(exc, "winerror", None) != 1314:
+            raise
+        # Windows without Developer Mode requires a privilege to create links.
+        source.touch()
+        monkeypatch.setattr(Path, "is_symlink", lambda path: path == source)
+    answers = [b".env.production", b"", b"", b"scripts/invalid.py"]
     monkeypatch.setattr(handoff.subprocess, "check_output", Mock(side_effect=answers))
+    monkeypatch.setattr(
+        handoff.subprocess, "run", Mock(return_value=Mock(returncode=1))
+    )
     with pytest.raises(ValueError, match="environment override"):
-        list(handoff.manifest())
+        list(handoff.repository_files(tmp_path, Path("frontend")))
     with pytest.raises(ValueError, match="unexpected source"):
-        list(handoff.manifest())
+        list(handoff.repository_files(tmp_path, Path(".")))
 
 
 def test_frozen_failures_cannot_silently_become_passes():

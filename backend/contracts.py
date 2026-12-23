@@ -12,7 +12,9 @@ from .errors import Rejected, valid
 
 @lru_cache
 def schema():
-    spec = yaml.safe_load((ROOT / "frontend/contracts/openapi.yaml").read_text())
+    spec = yaml.safe_load(
+        (ROOT.parent / "frontend/contracts/openapi.yaml").read_text(encoding="utf-8")
+    )
     spec["paths"] = {
         p: {m: op for m, op in endpoints.items() if not op.get("x-mock-only")}
         for p, endpoints in spec["paths"].items()

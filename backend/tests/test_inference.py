@@ -18,7 +18,7 @@ from .test_records import sign, target
 
 def sample(name):
     return json.loads(
-        (ROOT / "inference/examples/inputs" / (name + ".json")).read_text()
+        (ROOT.parent / "inference/examples/inputs" / (name + ".json")).read_text()
     )
 
 

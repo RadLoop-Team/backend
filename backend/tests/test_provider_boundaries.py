@@ -41,7 +41,7 @@ def test_worker_rejection_budget_and_monitored_outcome(database, mode, error, at
         if mode == "malformed":
             return response(private + "{")
         base = json.loads(
-            (ROOT / "inference/examples/responses/schedule.json").read_bytes()
+            (ROOT.parent / "inference/examples/responses/schedule.json").read_bytes()
         )
         item = base["candidates"][0]
         if mode == "schema":

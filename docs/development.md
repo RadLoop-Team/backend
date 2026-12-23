@@ -1,6 +1,6 @@
 # 本地运行手册
 
-先按[三仓指南](team/README.md)递归克隆，从 backend 仓库根目录执行。区分五种模式，切换模式请先结束上一轮，再使用独立浏览器上下文。只处理虚构资料。
+先按[三仓指南](team/README.md)平级克隆，从 backend 仓库根目录执行。区分五种模式，切换模式请先结束上一轮，再使用独立浏览器上下文。只处理虚构资料。
 
 ## B · 临时隔离演练
 
@@ -9,15 +9,15 @@
 ```bash
 python -m venv .venv
 . .venv/bin/activate
-python -m pip install -r backend/requirements.txt
-(cd frontend && npm ci)
+python -m pip install -e ../inference -r requirements-dev.txt
+(cd ../frontend && npm ci)
 ```
 
 已有环境可直接启动
 
 ```bash
 . .venv/bin/activate
-(cd frontend && npm run build)
+(cd ../frontend && npm run build)
 python -m scripts.demo --port 18182
 ```
 
@@ -27,7 +27,7 @@ python -m scripts.demo --port 18182
 
 可见 Chrome 需要图形会话和完整的浏览器运行库。本轮在 Ubuntu WSLg 使用 Chrome 159、`libasound2t64`、`libnspr4` 和 `libnss3` 等依赖。优先使用已就绪的系统环境。若在用户目录准备依赖，保留配套的 NSS 动态组件及校验文件，包括 `libsoftokn3` 和 `libfreeblpriv3`，按需为当前进程设置 `LD_LIBRARY_PATH`。只复制 `ldd` 显示缺少的直接依赖可能导致首次导航因 NSS 初始化失败而退出。先实际打开本机登录页。源码包不含 Chrome、运行库或权重。
 
-换模式前先停止当前演练。完全停 Worker 可用 `python -m scripts.demo --no-worker`。显式测试推理用 `python -m scripts.demo --config inference/examples/fixture.toml`。只有服务端能选提供方。默认启动 Worker 记录心跳而推理未配置，可在管理员「系统监控」查看。
+换模式前先停止当前演练。完全停 Worker 可用 `python -m scripts.demo --no-worker`。显式测试推理用 `python -m scripts.demo --config ../inference/examples/fixture.toml`。只有服务端能选提供方。默认启动 Worker 记录心跳而推理未配置，可在管理员「系统监控」查看。
 
 |登录页|本机虚构身份|获取方式|
 |---|---|---|
@@ -57,7 +57,7 @@ python -m scripts.demo --port 18182
 只跑第一阶段需要 Node.js 和 npm。推荐 Node.js 24 与 npm 11。按锁定依赖的引擎要求，使用 Node.js 20.19+（20 系列）、22.13+（22 系列）或 24 及以上。已有依赖跳过 npm ci。
 
 ```bash
-cd frontend
+cd ../frontend
 npm ci
 npm run dev
 ```
@@ -100,7 +100,7 @@ npm run dev
 
 ```bash
 . .venv/bin/activate
-(cd frontend && npm run build)
+(cd ../frontend && npm run build)
 RL_VOL=$(docker volume create --label radloop.purpose=phase2-personal)
 printf '仅本机记录卷名 %s\n' "$RL_VOL"
 ```
@@ -158,7 +158,7 @@ initialize([(login, name, role, secret, duty) for login, name, role, duty in [
 PY
 ```
 
-**启动应用**。确保 18183 空闲。默认未配置推理。显式测试时先执行 `export RADLOOP_INFERENCE_CONFIG="$PWD/inference/examples/fixture.toml"`，API 与 Worker 必须使用同一份配置。完全关闭 Worker 可省略首行。无需另起 Vite。
+**启动应用**。确保 18183 空闲。默认未配置推理。显式测试时先执行 `export RADLOOP_INFERENCE_CONFIG="$PWD/../inference/examples/fixture.toml"`，API 与 Worker 必须使用同一份配置。完全关闭 Worker 可省略首行。无需另起 Vite。
 
 ```bash
 python -m backend.worker & RL_WORKER=$!
@@ -182,7 +182,7 @@ unset RL_WORKER RL_DB RL_PORT PGPASSWORD RADLOOP_DATABASE_URL RADLOOP_ISOLATED R
 |在根目录执行|实际覆盖|
 |---|---|
 |`sh scripts/check.sh quick`|Ruff 检查和格式、推理离线单测、前端架构与 OpenAPI、类型和普通单测。无需 Docker|
-|`sh scripts/check.sh backend`|Ruff、冻结证据、`python -B -m pytest -q --tb=short backend/tests inference/tests --api-coverage`，含迁移、真实 API 与 Worker|
+|`sh scripts/check.sh backend`|Ruff、冻结证据、`python -B -m pytest -q --tb=short backend/tests ../inference/tests --api-coverage`，含迁移、真实 API 与 Worker|
 |`sh scripts/check.sh frontend`|架构和 OpenAPI、普通及契约单测、含类型检查的正式构建、生产冒烟|
 |`sh scripts/check.sh full`|按序运行 backend 和 frontend，出错即停|
 |`sh scripts/check.sh browser`|在生产构建后执行 Mock、关闭推理、受控提供方、模型不可达四组浏览器回归|
@@ -211,7 +211,7 @@ npm run e2e
 
 ```bash
 python -m scripts.demo --browser --no-worker
-python -m scripts.demo --browser --config inference/examples/fixture.toml
+python -m scripts.demo --browser --config ../inference/examples/fixture.toml
 python -m scripts.demo --browser --unavailable
 ```
 
@@ -227,7 +227,7 @@ python -m scripts.demo --browser --unavailable
 
 ### 交接和独立复现
 
-在 Git 工作区先审阅 `git status --short -uall` 和忽略项。交接会带上工作树中的已跟踪内容及允许的新增源码。新增脚本、配置示例、测试资料与文档需核对 [manifest](../scripts/handoff.py) 和 [交接测试](../backend/tests/test_delivery.py)。核实排除提示和敏感信息后，仅压缩交接生成的全新目录。下面用 Linux 的 `mktemp`、`sha256sum` 和 Python 标准库生成一份独立交付。
+从 backend 根目录运行 `python -m scripts.pins` 验证版本，在三个 Git 工作区分别审阅 `git status --short -uall` 和忽略项。交接会带上工作树中的已跟踪内容及允许的新增源码。新增脚本、配置示例、测试资料与文档需核对 [manifest](../scripts/handoff.py) 和 [交接测试](../backend/tests/test_delivery.py)。核实排除提示和敏感信息后，仅压缩交接生成的全新目录。下面用 Linux 的 `mktemp`、`sha256sum` 和 Python 标准库生成一份独立交付。
 
 ```bash
 out=$(mktemp -d) &&
@@ -250,14 +250,15 @@ python -B -m zipfile -e source.zip "$dest" &&
 manifest="$PWD/source.files.sha256" &&
 cd "$dest/RadLoop-Phase3" &&
 sha256sum --quiet -c "$manifest" &&
+cd backend &&
 python -m venv "$dest/venv" &&
 . "$dest/venv/bin/activate" &&
-python -m pip install -r backend/requirements.txt &&
+python -m pip install -e ../inference -r requirements-dev.txt &&
 python -B -m scripts.handoff --verify-copy &&
-(cd frontend && npm ci) &&
+(cd ../frontend && npm ci) &&
 sh scripts/check.sh full
 ```
 
 ## E · 独立推理
 
-按[推理仓说明](https://github.com/RadLoop-Team/inference/blob/main/README.md)运行 `sh inference/check.sh`，只需 Python 及 Pydantic 依赖。独立命令不启动业务库、API、前端、Worker 或真实模型。测试会自行开关回环 HTTP 服务。CLI 退出即结束，默认不保存输入。
+按[推理仓说明](https://github.com/RadLoop-Team/inference/blob/main/README.md)运行 `sh ../inference/check.sh`，只需 Python 及 Pydantic 依赖。独立命令不启动业务库、API、前端、Worker 或真实模型。测试会自行开关回环 HTTP 服务。CLI 退出即结束，默认不保存输入。

@@ -160,7 +160,7 @@ def test_addendum_needs_exact_same_statement_and_unambiguous_proposal(
         submit(p, url, corrected["text"], vid, signed_at="2026-09-13T11:30:00+08:00"),
     )
     response = json.loads(
-        (ROOT / "inference/examples/responses/addendum.json").read_bytes()
+        (ROOT.parent / "inference/examples/responses/addendum.json").read_bytes()
     )
     fact = response["candidates"][0]
     if mode == "wrong_clause":

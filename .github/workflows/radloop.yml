@@ -14,26 +14,29 @@ jobs:
   integration:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: backend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          path: backend
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11'
-      - name: Verify Git links against action revisions
-        run: python -B -m scripts.pins
-      - uses: RadLoop-Team/frontend/.github/actions/source@1e55cc4d05646a2ecb098537eee25d8eac18e92e
-      - uses: RadLoop-Team/inference/.github/actions/source@1323d51181fdc802e3d2fb1896d1233c67eaa136
+      - name: Check out locked sibling repositories
+        run: python -B -m scripts.pins --clone
       - name: Assemble a clean source package before building
         run: |
-          mkdir "$RUNNER_TEMP/handoff"
-          git archive HEAD | tar -x -C "$RUNNER_TEMP/handoff"
-          cp -a frontend inference "$RUNNER_TEMP/handoff/"
-      - run: python -m pip install -r backend/requirements.txt
+          for repo in backend frontend inference; do
+            mkdir -p "$RUNNER_TEMP/handoff/$repo"
+            git -C "../$repo" archive HEAD | tar -x -C "$RUNNER_TEMP/handoff/$repo"
+          done
+      - run: python -m pip install -e ../inference -r requirements-dev.txt
       - run: python -m pip check
       - name: Handoff, isolated inference and historical evidence
-        run: cd "$RUNNER_TEMP/handoff" && python -B -m scripts.handoff --verify-copy --standalone
+        run: cd "$RUNNER_TEMP/handoff/backend" && python -B -m scripts.handoff --verify-copy --standalone
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: '24'

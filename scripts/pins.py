@@ -1,41 +1,62 @@
-"""Keep private Actions checkouts in sync with the two staged Git links."""
+"""Reproduce or check the two sibling repositories used for integration."""
 
 import argparse
+import json
 import re
 import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-WORKFLOW = ROOT / ".github/workflows/radloop.yml"
+MODULES = ("frontend", "inference")
 
 
-def sync(text):
-    for name in ("frontend", "inference"):
-        entry = subprocess.check_output(
-            ["git", "ls-files", "--stage", "--", name], cwd=ROOT, text=True
+def revisions(root):
+    pins = json.loads((root / "integration.lock.json").read_text(encoding="utf-8"))
+    if (
+        not isinstance(pins, dict)
+        or set(pins) != set(MODULES)
+        or not all(
+            isinstance(value, str) and re.fullmatch("[0-9a-f]{40}", value)
+            for value in pins.values()
         )
-        match = re.fullmatch(r"160000 ([0-9a-f]{40}) 0\t" + name + r"\n", entry)
-        if not match:
-            raise ValueError(f"missing staged Git link for {name}")
-        sha = match.group(1)
-        action = f"uses: RadLoop-Team/{name}/.github/actions/source@"
-        pattern = r"(?m)^( *- " + re.escape(action) + r")[0-9a-f]{40}$"
-        text, n = re.subn(pattern, r"\g<1>" + sha, text)
-        if n != 1:
-            raise ValueError(f"expected a single pinned checkout for {name}")
-        print(f"{name} {sha}")
-    return text
+    ):
+        raise ValueError("expected a full Git SHA for frontend and inference")
+    return pins
+
+
+def head(root):
+    if root.is_symlink() or root.resolve() != root or not (root / ".git").exists():
+        raise ValueError(f"expected an independent checkout at {root}")
+    return subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=root, text=True
+    ).strip()
+
+
+def check(root, clone=False):
+    for name, sha in revisions(root).items():
+        path = root.parent / name
+        if clone and not path.exists() and not path.is_symlink():
+            url = f"https://github.com/RadLoop-Team/{name}.git"
+            subprocess.run(["git", "clone", "--no-checkout", url, path], check=True)
+            subprocess.run(["git", "checkout", "--detach", sha], cwd=path, check=True)
+        if head(path) != sha:
+            raise ValueError(f"{name} HEAD differs from {sha} at {path}")
+        print(name, sha)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--update", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--clone", action="store_true", help="populate missing siblings only"
+    )
+    mode.add_argument("--update", choices=MODULES, help="record one sibling HEAD")
     args = parser.parse_args()
-    current = WORKFLOW.read_text(encoding="utf-8")
-    expected = sync(current)
-    if expected != current:
-        if not args.update:
-            parser.error(
-                "pin mismatch: stage submodules and run python -m scripts.pins --update"
-            )
-        WORKFLOW.write_text(expected, encoding="utf-8")
+    if args.update:
+        pins = revisions(ROOT)
+        pins[args.update] = head(ROOT.parent / args.update)
+        (ROOT / "integration.lock.json").write_text(
+            json.dumps(pins, indent=2) + "\n", encoding="utf-8"
+        )
+    else:
+        check(ROOT, args.clone)

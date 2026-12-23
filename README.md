@@ -6,25 +6,34 @@ FastAPI 负责随访计划、任务、权限和医生审核，PostgreSQL 保存�
 
 ## 快速开始
 
-三个仓库均公开。联调以本仓提交记录的 `frontend`、`inference` 子模块版本为准。递归克隆会取到这组提交，普通源码 ZIP 不含子模块内容。
+三个仓库平级放置。CI 和交接按 [integration.lock.json](integration.lock.json) 固定前端和推理版本。本地开发直接使用平级工作树。以下命令从空目录开始。
 
 在 Linux 或 WSL 准备 Python 3.11、Node.js 24 和 Docker（可运行 `postgres:16-alpine`）。以下命令启动正式前端、API、Worker 和临时数据库，默认关闭推理。
 
 ```bash
-git clone --recurse-submodules https://github.com/RadLoop-Team/backend.git
+git clone https://github.com/RadLoop-Team/backend.git
 cd backend
-git submodule status
-python3.11 -B -m scripts.pins
+python3.11 -B -m scripts.pins --clone
 python3.11 -m venv .venv
 . .venv/bin/activate
-python -m pip install -r backend/requirements.txt
-(cd frontend && npm ci && npm run build)
+python -m pip install -e ../inference -r requirements-dev.txt
+(cd ../frontend && npm ci && npm run build)
 python -m scripts.demo --port 18482
 ```
 
 按终端提示设置临时口令，打开[本机演练](http://127.0.0.1:18482/)。只用虚构资料。按 Ctrl+C 停止并释放本次临时库。
 
-- **固定样例**　最后一条换为 `python -m scripts.demo --port 18482 --config inference/examples/fixture.toml`，按 [T2 和 T3](docs/phase2-acceptance.md#t2--无计划的独立报告如何进入待办)录入配对原文。此模式使用预设响应。
+**已有三仓与 Conda 环境**　在 backend 仓库根目录执行。可编辑安装保留推理源码位置。后端运行依赖列在 requirements.txt，开发清单另含 pytest 和 Ruff。推理包独立安装，依赖版本由推理仓维护。完整演练使用 Linux 或 WSL。
+
+```powershell
+conda activate rad-loop
+$env:PYTHONUTF8 = "1"
+python -m pip install -e ../inference -r requirements-dev.txt
+python -m pip check
+python -m scripts.pins
+```
+
+- **固定样例**　启动演练时使用 `python -m scripts.demo --port 18482 --config ../inference/examples/fixture.toml`，按 [T2 和 T3](docs/phase2-acceptance.md#t2--无计划的独立报告如何进入待办)录入配对原文。此模式使用预设响应。
 - **真实模型**　按[本机 SGLang](docs/quickstart.md#本机-sglang)单独配置。只看界面可用 [Mock 预览](docs/quickstart.md#mock-预览)。
 
 <details>

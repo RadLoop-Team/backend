@@ -69,7 +69,7 @@ def test_separate_traffic_rechecks_and_decisions(database):
     def reply(payload):
         seen.append(payload)
         return response(
-            (ROOT / "inference/examples/responses/schedule.json").read_text()
+            (ROOT.parent / "inference/examples/responses/schedule.json").read_text()
         )
 
     with practice(database, reply) as (config, doc, admin, pid, target):
@@ -142,7 +142,7 @@ def test_monitor_separates_idle_generation_and_lost_heartbeat(database, monkeypa
     def reply(payload):
         received.append(payload)
         return response(
-            (ROOT / "inference/examples/responses/schedule.json").read_text()
+            (ROOT.parent / "inference/examples/responses/schedule.json").read_text()
         )
 
     models = b'{"data":[{"id":"local-synthetic","owned_by":"sglang"}]}'
@@ -263,7 +263,7 @@ def test_rate_limited_then_empty_is_one_job_and_two_transmissions(database):
 def test_expired_worker_can_only_fill_its_own_technical_observation(database):
     def reply(_):
         return response(
-            (ROOT / "inference/examples/responses/schedule.json").read_text()
+            (ROOT.parent / "inference/examples/responses/schedule.json").read_text()
         )
 
     with practice(database, reply, retries=1) as (cfg, doc, admin, pid, _):
@@ -292,7 +292,7 @@ def test_reconciliation_error_is_not_an_inference_failure(database):
 
     def reply(_):
         return response(
-            (ROOT / "inference/examples/responses/schedule.json").read_text()
+            (ROOT.parent / "inference/examples/responses/schedule.json").read_text()
         )
 
     with practice(database, reply) as (cfg, _, admin, _, _):

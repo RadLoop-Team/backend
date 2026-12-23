@@ -10,35 +10,36 @@
 | 用独立数据库办理一轮 | [真实后端](#真实后端) | Python 3.11、Docker |
 | 验证真实提取 | [本机 SGLang](#本机-sglang) | 真实后端和本机模型服务 |
 
-三个公开仓库可直接读取。递归克隆后，从 backend 根目录执行所选模式的命令。已有克隆先[核对固定版本](team/README.md#首次联调)。
+三个公开仓库可直接读取。平级克隆后，从 backend 根目录执行所选模式的命令。已有克隆先[核对固定版本](team/README.md#首次联调)。
 
 ```bash
-git clone --recurse-submodules https://github.com/RadLoop-Team/backend.git
+git clone https://github.com/RadLoop-Team/backend.git
 cd backend
-(cd frontend && npm ci)
+python3.11 -B -m scripts.pins --clone
+(cd ../frontend && npm ci)
 ```
 
 [4.0.1](../CHANGELOG.md) 使用数据库迁移 `0010`。从 4.0.0（`0009`）升级前，请先[在备份副本验证迁移和恢复](database.md)，配套更新服务端、Worker 和前端。API 版本仍为 `1.1.0`。
 
-复现旧版请在[原仓发行页](https://github.com/sailtflores400-web/RadLoop/releases)取对应完整源码。新集成版本以 backend 的提交及其两个子模块为准，见[协作流程](team/README.md)。
+复现旧版请在[原仓发行页](https://github.com/sailtflores400-web/RadLoop/releases)取对应完整源码。新集成版本以 backend 的提交及其版本清单为准，见[协作流程](team/README.md)。
 
 ## Mock 预览
 
 ```bash
-(cd frontend && npm run dev)
+(cd ../frontend && npm run dev)
 ```
 
 打开 [Mock 登录页](http://127.0.0.1:15174/)，选「演示体验」切换身份。模拟数据保存在当前浏览器，需支持 Service Worker 和 IndexedDB。此模式不连接业务库和模型。
 
 ## 真实后端
 
-上方已完成递归克隆和 npm ci 后，在 Linux 或 WSL 准备 Python 3.11 和能启动 `postgres:16-alpine` 的 Docker。使用正式构建，默认未配置推理，无需 GPU。
+上方已完成平级克隆和 npm ci 后，在 Linux 或 WSL 准备 Python 3.11 和能启动 `postgres:16-alpine` 的 Docker。使用正式构建，默认未配置推理，无需 GPU。
 
 ```bash
 python3.11 -m venv .venv
 . .venv/bin/activate
-python -m pip install -r backend/requirements.txt
-(cd frontend && npm run build)
+python -m pip install -e ../inference -r requirements-dev.txt
+(cd ../frontend && npm run build)
 python -m scripts.demo --port 18482
 ```
 

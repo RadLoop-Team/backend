@@ -10,33 +10,26 @@ import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from scripts import pins
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def manifest():
-    def files(*args, base=Path(".")):
-        result = subprocess.check_output(
-            ["git", "ls-files", "-z", *args], cwd=ROOT / base
-        )
-        return {base / os.fsdecode(x) for x in result.split(b"\0") if x}
+    pins.check(ROOT)
+    for repo in ("backend", *pins.MODULES):
+        root = ROOT if repo == "backend" else ROOT.parent / repo
+        prefix = Path(".") if repo == "backend" else Path(repo)
+        yield from repository_files(root, prefix)
+
+
+def repository_files(root, prefix):
+    def files(*args):
+        result = subprocess.check_output(["git", "ls-files", "-z", *args], cwd=root)
+        return {prefix / os.fsdecode(x) for x in result.split(b"\0") if x}
 
     tracked = files("--cached")
     extra = files("--others", "--exclude-standard")
-    modules = set()
-    for module in (Path("frontend"), Path("inference")):
-        if module not in tracked:
-            continue
-        root = ROOT / module
-        if root.is_symlink() or not (root / ".git").exists():
-            raise ValueError(f"initialize {module} with git submodule update --init")
-        expected = subprocess.check_output(["git", "rev-parse", f":{module}"], cwd=ROOT)
-        actual = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root)
-        if actual != expected:
-            raise ValueError(f"unstaged revision for {module}")
-        modules.add(module)
-        tracked.remove(module)
-        tracked.update(files("--cached", base=module))
-        extra.update(files("--others", "--exclude-standard", base=module))
     public_envs = {
         Path("frontend/.env.development"),
         Path("frontend/.env.production"),
@@ -45,7 +38,12 @@ def manifest():
     new_sources = {
         ".github/workflows/radloop.yml",
         "alembic.ini",
-        "backend/requirements.txt",
+        "requirements.txt",
+        "requirements-dev.txt",
+        "integration.lock.json",
+        "pyproject.toml",
+        ".gitattributes",
+        "inference/pyproject.toml",
         "backend/migrations/script.py.mako",
         "docs/engineering-audit.md",
         "docs/team/03-preflight.md",
@@ -100,6 +98,8 @@ def manifest():
         return False
 
     for path in sorted(tracked | extra):
+        if prefix == Path(".") and path.parts[0] in pins.MODULES:
+            raise ValueError(f"unexpected nested repository {path}")
         if any(
             part.lower() in {"secrets", "private", "local", "__pycache__"}
             for part in path.parts
@@ -132,20 +132,23 @@ def manifest():
         if path.name.startswith(".env"):
             if path not in public_envs:
                 continue
-            base = path.parent if path.parent in modules else Path(".")
-            if (ROOT / path).read_bytes() != subprocess.check_output(
-                ["git", "show", "HEAD:" + path.relative_to(base).as_posix()],
-                cwd=ROOT / base,
+            if (
+                path not in tracked
+                or subprocess.run(
+                    ["git", "diff", "--quiet", "HEAD", "--", path.name],
+                    cwd=root,
+                    check=False,
+                ).returncode
             ):
                 raise ValueError("local environment override is not distributable")
-        source = ROOT / path
+        source = root / path.relative_to(prefix)
         if (
             not source.is_file()
             or source.is_symlink()
-            or not source.resolve().is_relative_to(ROOT)
+            or not source.resolve().is_relative_to(root)
         ):
             raise ValueError("unexpected source file " + str(path))
-        yield path
+        yield Path("backend") / path if prefix == Path(".") else path
 
 
 def copy_sources(destination):
@@ -153,7 +156,12 @@ def copy_sources(destination):
     for path in manifest():
         target = destination / path
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(ROOT / path, target)
+        source = (
+            ROOT / Path(*path.parts[1:])
+            if path.parts[0] == "backend"
+            else ROOT.parent / path
+        )
+        shutil.copy2(source, target)
         count += 1
     print(f"clean copy · {count} files", flush=True)
 
@@ -173,12 +181,15 @@ def verify(cwd, standalone):
         "PATH": str(python.parent) + os.pathsep + os.environ["PATH"],
         "PYTHONDONTWRITEBYTECODE": "1",
         "PYTHONNOUSERSITE": "1",
+        "PYTHONPATH": str(cwd),
+        "PYTHONUTF8": "1",
+        **({"SYSTEMROOT": os.environ["SYSTEMROOT"]} if os.name == "nt" else {}),
     }
 
-    def run(*args, expected=0, output=False):
+    def run(*args, expected=0, output=False, backend=False):
         result = subprocess.run(
             args,
-            cwd=cwd,
+            cwd=cwd / "backend" if backend else cwd,
             env=env,
             check=False,
             stdout=subprocess.PIPE if output else None,
@@ -200,9 +211,9 @@ print("standalone · loaded from copy · no database configuration")""",
     )
     # ZIP extractors can drop the executable bit even on POSIX.
     run("sh", "inference/check.sh")
-    replay = run(python, "-m", "scripts.phase3_eval", output=True)
+    replay = run(python, "-m", "scripts.phase3_eval", output=True, backend=True)
     print("synthetic holdout replay", json.loads(replay.splitlines()[-1]), flush=True)
-    run(python, "-m", "scripts.phase3_perf")
+    run(python, "-m", "scripts.phase3_perf", backend=True)
     tests = [
         ("one", "inputs/schedule.json", 0, ["located"]),
         (
@@ -249,6 +260,7 @@ print("standalone · loaded from copy · no database configuration")""",
             "-p",
             "no:cacheprovider",
             "backend/tests/test_handoff.py",
+            backend=True,
         )
     after = contents(cwd)
     if before != after:
@@ -281,13 +293,16 @@ def main():
     if args.verify_copy:
         if (ROOT / ".git").exists():
             parser.error("in a Git worktree run scripts.handoff without --verify-copy")
-        verify(ROOT, args.standalone)
+        verify(ROOT.parent, args.standalone)
         return
     with TemporaryDirectory(prefix="radloop-handoff-") as scratch:
         path = Path(scratch)
         if args.destination:
             path = args.destination.resolve()
-            if path.is_relative_to(ROOT):
+            if any(
+                path.is_relative_to(repo)
+                for repo in (ROOT, ROOT.parent / "frontend", ROOT.parent / "inference")
+            ):
                 parser.error("destination must be outside the worktree")
             path.mkdir(mode=0o700, exist_ok=False)
         copy_sources(path)
