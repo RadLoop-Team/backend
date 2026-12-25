@@ -6,7 +6,7 @@
 
 | 仓库 | 日常开发 | 跨仓接口 |
 | --- | --- | --- |
-| [frontend](https://github.com/RadLoop-Team/frontend) | 四端页面、认证与 HTTP、Mock、Playwright | 修改 TypeScript 契约并执行 `npm run contract`，提交生成的 OpenAPI |
+| [frontend](https://github.com/RadLoop-Team/frontend) | 四端页面、认证与 HTTP、Playwright | 修改 TypeScript 契约并执行 `npm run contract`，提交生成的 OpenAPI |
 | [inference](https://github.com/RadLoop-Team/inference) | 文本提取、SGLang 适配、引文与结构验证 | 与后端共审 contract.py 和 schemas，保留对旧版输入的兼容 |
 | [backend](https://github.com/RadLoop-Team/backend) | API、数据库、权限、Worker、联调脚本及手册 | 以 integration.lock.json 固定三仓组合，负责完整业务回归 |
 

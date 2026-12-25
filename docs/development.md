@@ -51,10 +51,10 @@ python -m scripts.demo --port 18182
 
 从「待办事项」或「AI 智能核查」打开「已提取候选的报告」。按检查项目或部位查原文，打开「核对原文」逐项检查。候选数包含讨论意见。即使已有一项任务，仍需留意其他目标或同一目标的不同建议。关键词只按字面匹配，漏掉同义写法时清空关键词逐份查。浏览器后退或原件页「返回列表」短期恢复本页已提交的条件和页码，重新查询授权内的数据。页面刷新、会话或权限变化后不依赖这些临时条件。
 
-正式接口 `GET /audit-jobs` 可选 `reportResult=EMPTY`、`LOCATED` 或 `FAILED`，仅此时支持 `keyword`。按姓名、编号或当前版本原文检索，不搜索会诊引用的父版。成功过滤的报告返回 `report.candidateCount`，列表不传回正文或候选明细。先按当前原件或会诊的完整输入取最近一次作业，再按结果和作业提交时间分页。原件更正后，引用旧版的会诊作业也不进入筛选。只有当前主管且具备相应权限才能看到报告和直接引用该版的计划摘要。没有整份报告已核实的推断，也没有新增强制待办。第一阶段 Mock 没有真实作业结果，保留原入口。
+正式接口 `GET /audit-jobs` 可选 `reportResult=EMPTY`、`LOCATED` 或 `FAILED`，仅此时支持 `keyword`。按姓名、编号或当前版本原文检索，不搜索会诊引用的父版。成功过滤的报告返回 `report.candidateCount`，列表不传回正文或候选明细。先按当前原件或会诊的完整输入取最近一次作业，再按结果和作业提交时间分页。原件更正后，引用旧版的会诊作业也不进入筛选。只有当前主管且具备相应权限才能看到报告和直接引用该版的计划摘要。没有整份报告已核实的推断，也没有新增强制待办。
 
-## A · 第一阶段隔离回归
-只跑第一阶段需要 Node.js 和 npm。推荐 Node.js 24 与 npm 11。按锁定依赖的引擎要求，使用 Node.js 20.19+（20 系列）、22.13+（22 系列）或 24 及以上。已有依赖跳过 npm ci。
+## A · 前端开发服务器
+只跑前端需要 Node.js 和 npm。推荐 Node.js 24 与 npm 11。按锁定依赖的引擎要求，使用 Node.js 20.19+（20 系列）、22.13+（22 系列）或 24 及以上。已有依赖跳过 npm ci。页面通过 `/api/v1` 访问真实后端，先按模式 B 启动隔离演练，或自行提供可达的 API。
 
 ```bash
 cd ../frontend
@@ -62,35 +62,13 @@ npm ci
 npm run dev
 ```
 
-在支持 Service Worker 与 IndexedDB 的浏览器中打开 [本地登录页](http://127.0.0.1:15174/)。默认端口被占用时可用 `npm run dev -- --port 15177`，访问 [备用地址](http://127.0.0.1:15177/)。后续 npm 命令都在 `frontend/` 中运行。
+打开 [本地登录页](http://127.0.0.1:15174/)。开发服务器把 `/api` 代理到 `RADLOOP_DEV_API`，默认 `http://127.0.0.1:18182`，与模式 B 演练默认端口一致。后端若改用其他端口，先设置 `RADLOOP_DEV_API` 再启动前端。前端默认端口被占用时可用 `npm run dev -- --port 15177`，访问 [备用地址](http://127.0.0.1:15177/)。后续 npm 命令都在 `frontend/` 中运行。未启动后端时，登录会提示服务不可用。
 
-### 第一阶段演示入口
+### 开发入口与配置
 
-前端开发服务器按 Ctrl+C 停止，浏览器数据继续保留。在开发登录页选择演示身份。以下仅为 IndexedDB 隔离环境，账号和数据均不与真实 API 共用。
+前端开发服务器按 Ctrl+C 停止。请勿把密钥放入 `VITE_*` 变量。请求基址见 [开发默认配置](https://github.com/RadLoop-Team/frontend/blob/main/.env.development)。
 
-| 身份 | 演示账号 | 主要操作 |
-| --- | --- | --- |
-| 医生 | `chen` 陈医生 | 维护病例单、发布与更正、人工登记、核查证据、复核结果 |
-| 护士 | `li` 李护士、`zhou` 周护士 | 签收与交接、协调预约和改期、回访、核对材料并递交 |
-| 患者 | 页面内的虚构林女士和模拟验证码 | 注册和绑定、查看已发布资料、确认接收、上传报告、反馈 |
-| 管理员 | `admin` | 员工、科室、权限、审计、运行设置与演示数据管理 |
-
-- 第一阶段的模拟绑定允许多个账号关联同一档案。真实服务对双方分别限制为最多一份有效绑定。
-- 可在同一浏览器同一地址下分标签页登录，也可退出后切换身份。首次模拟请求会用 [虚构种子](https://github.com/RadLoop-Team/frontend/blob/main/src/mocks/fixtures/seed.ts) 初始化 IndexedDB 的 `radloop-phase1`，保存业务记录、模拟凭据与附件。会话按标签页存储。换浏览器或端口会使用另一份数据。
-- 需重新演示时，用管理员的「数据管理」输入 `RESET` 并确认。此操作会清除当前来源的演示新增记录、账号和附件并恢复初始案例。
-
-### 跑通一轮随访
-
-1. 陈医生为林女士新建病例单，关联 R1 与 M1，填写意见并发布。患者确认接收。
-2. 医生在 AI 智能核查中启动核查，对「疑似漏登」确认登记并分派李护士。也可关闭 AI，在随访管理中人工登记并完成整轮。
-3. 李护士签收，预约 2026 年 9 月 10 日。患者申请改到 9 月 12 日，护士批准。主案例采用历史日期，到期后会显示逾期。
-4. 患者上传 R2，护士核对递交。医生要求补证后，患者上传 S1，护士复核递交。医生重新核查并勾选 S1 完成本轮。2027 年 3 月的建议独立审核。全范围核查含台账不可用等模拟失败场景。
-
-### Mock 与真实 HTTP
-
-开发模式按 [开发默认配置](https://github.com/RadLoop-Team/frontend/blob/main/.env.development) 启用 MSW，请求基址为 `/api/v1`。恢复演示时，可在 `.env.development.local` 设置 `VITE_ENABLE_MOCK=true` 和 `VITE_API_BASE_URL=/api/v1` 后重启。请勿把密钥放入 `VITE_*` 变量。
-
-第二阶段验收使用上文的 npm run build 与 scripts.demo，无需更改本地环境文件。同源 /api/v1 仅使用 Authorization Bearer，服务端不接受 Cookie 自动授权。构建强制关闭 Mock，排除模拟业务、演示入口和 MSW Worker。服务中断时页面报告失败。
+验收使用上文的 npm run build 与 scripts.demo，无需更改本地环境文件。同源 /api/v1 仅使用 Authorization Bearer，服务端不接受 Cookie 自动授权。服务中断时页面报告失败。
 
 ## C · 单人持久化开发
 
@@ -185,7 +163,7 @@ unset RL_WORKER RL_DB RL_PORT PGPASSWORD RADLOOP_DATABASE_URL RADLOOP_ISOLATED R
 |`sh scripts/check.sh backend`|Ruff、冻结证据、`python -B -m pytest -q --tb=short backend/tests ../inference/tests --api-coverage`，含迁移、真实 API 与 Worker|
 |`sh scripts/check.sh frontend`|架构和 OpenAPI、普通及契约单测、含类型检查的正式构建、生产冒烟|
 |`sh scripts/check.sh full`|按序运行 backend 和 frontend，出错即停|
-|`sh scripts/check.sh browser`|在生产构建后执行 Mock、关闭推理、受控提供方、模型不可达四组浏览器回归|
+|`sh scripts/check.sh browser`|在生产构建后执行连接失败、关闭推理、受控提供方、模型不可达浏览器回归|
 |`python -B -m scripts.handoff --standalone`|在 Git 工作区检查交接清单、独立推理、离线重放及错误退出码。去掉 `--standalone` 补测真实 API 和 Worker 与本地协议替身的联调|
 
 以下 npm 命令均在 frontend 目录执行，可单独定位失败。
@@ -203,9 +181,9 @@ npm run e2e
 ```
 
 - `check` 校验分层依赖、Service 覆盖、当前契约生成值与 YAML 的字节一致性，以及 OpenAPI 有效性。修改接口或 Schema 后运行 `npm run contract`，审查生成差异并一并交付。检查本身不改文件，也不依赖旧 HEAD。
-- `npm test` 运行 Vitest。`test:contract` 要求第一阶段 119 项操作覆盖通过校验的模拟 HTTP 交互。真实服务 145 项由后端的 --api-coverage 分开核验。
-- `build` 包含类型检查。`test:production` 用临时端口验证构建后的 HTTP 登录、无演示入口、无模拟注册和接口不可用提示。
-- `e2e` 自行启动独立的 15176（Mock）和 15175（HTTP）服务，19741 应保持空闲以测试连接失败。无需启动 15174。五种尺寸的登录及四端截图保存在 `frontend/test-results/`，仅供本地验收。
+- `npm test` 运行 Vitest。`test:contract` 核对生成 YAML 只含 145 项真实操作。真实服务成功响应由后端的 --api-coverage 分开核验。
+- `build` 包含类型检查。`test:production` 用临时端口验证构建后的 HTTP 登录、无演示入口和接口不可用提示。
+- `e2e` 自行启动独立的 15175（HTTP）服务，19741 应保持空闲以测试连接失败和幂等重试。无需启动 15174。失败截图保存在 `frontend/test-results/`，仅供本地验收。四端业务闭环由 `scripts.demo --browser` 覆盖。
 
 构建完成后回到仓库根运行以下真实后端浏览器场景。各自独占随机端口、从空库开始、只运行本模式用例，其余模式用例显示跳过。可见窗口、真实模型与固定文本命令见[本轮演示手册](phase3-final/demo.md)。`python -B -m scripts.verify_acceptance` 可在装好后端依赖后离线核对冻结引文、请求摘要、决定记录和清单。
 

@@ -2,6 +2,11 @@
 
 按仓库已有预发布标签记录工程版本。API 文档和数据库迁移各自维护版本。
 
+## 未发布
+
+- 前端开发与验收改为只走真实 `/api/v1`。开发服务器将 `/api` 代理到隔离后端。移除浏览器内模拟业务、演示入口和仅模拟使用的 `demo`、`samples`、`reset` 接口。OpenAPI 现为 145 项真实操作。
+- 当前启动说明统一使用演练默认端口 `18182`，与前端开发代理一致。
+
 ## 4.0.1 · 2026-12-21
 
 本版包含 [#13](https://github.com/sailtflores400-web/RadLoop/pull/13) 和 [#15](https://github.com/sailtflores400-web/RadLoop/pull/15) 的修复，适用于隔离环境中的虚构随访演练。

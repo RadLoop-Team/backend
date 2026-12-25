@@ -6,8 +6,8 @@
 
 | 想做什么 | 选择 | 还需要 |
 | --- | --- | --- |
-| 看四端界面 | [Mock 预览](#mock-预览) | 现代浏览器 |
 | 用独立数据库办理一轮 | [真实后端](#真实后端) | Python 3.11、Docker |
+| 开发时热更新前端 | [前端开发服务器](#前端开发服务器) | 已启动的隔离后端 |
 | 验证真实提取 | [本机 SGLang](#本机-sglang) | 真实后端和本机模型服务 |
 
 三个公开仓库可直接读取。平级克隆后，从 backend 根目录执行所选模式的命令。已有克隆先[核对固定版本](team/README.md#首次联调)。
@@ -23,13 +23,15 @@ python3.11 -B -m scripts.pins --clone
 
 复现旧版请在[原仓发行页](https://github.com/sailtflores400-web/RadLoop/releases)取对应完整源码。新集成版本以 backend 的提交及其版本清单为准，见[协作流程](team/README.md)。
 
-## Mock 预览
+## 前端开发服务器
+
+先按下文启动隔离后端，再运行：
 
 ```bash
 (cd ../frontend && npm run dev)
 ```
 
-打开 [Mock 登录页](http://127.0.0.1:15174/)，选「演示体验」切换身份。模拟数据保存在当前浏览器，需支持 Service Worker 和 IndexedDB。此模式不连接业务库和模型。
+打开 [本机入口](http://127.0.0.1:15174/)，用演练脚本给出的虚构账号登录。开发服务器将 `/api` 代理到 `RADLOOP_DEV_API`，默认 `http://127.0.0.1:18182`，与下方演练默认端口一致。若后端改用其他端口，先设置 `RADLOOP_DEV_API` 再启动前端。
 
 ## 真实后端
 
@@ -40,10 +42,10 @@ python3.11 -m venv .venv
 . .venv/bin/activate
 python -m pip install -e ../inference -r requirements-dev.txt
 (cd ../frontend && npm run build)
-python -m scripts.demo --port 18482
+python -m scripts.demo --port 18182
 ```
 
-1. 在终端按提示设置 12–64 字符的临时员工口令。为每个身份新开标签页，从[登录页](http://127.0.0.1:18482/)进入。
+1. 在终端按提示设置 12–64 字符的临时员工口令。为每个身份新开标签页，从[登录页](http://127.0.0.1:18182/)进入。
 2. 医生 `doc` 先建虚构档案与随访目标。患者用虚构号码注册，凭医生签发的绑定码关联档案。
 3. 医生确认计划、登记任务、分派并发布。护士 `nurse` 签收，管理员 `manager` 查看统计与审计。按 [T1 演练](phase2-acceptance.md)继续上传、补证和结案。
 

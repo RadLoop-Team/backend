@@ -4,18 +4,16 @@
 
 ## 技术栈与模块入口
 
-React 18、TypeScript 严格模式、Vite 7、Arco Design React、React Router、TanStack Query、Zustand、Axios、Zod、ECharts、MSW 和 IndexedDB（idb）。主题样式位于 [theme.css](https://github.com/RadLoop-Team/frontend/blob/main/src/styles/theme.css)，简体中文字体随依赖本地构建。
+React 18、TypeScript 严格模式、Vite 7、Arco Design React、React Router、TanStack Query、Zustand、Axios、Zod 和 ECharts。主题样式位于 [theme.css](https://github.com/RadLoop-Team/frontend/blob/main/src/styles/theme.css)，简体中文字体随依赖本地构建。
 
 | 位置 | 内容与接管要点 |
 | --- | --- |
 | [frontend/src/pages](https://github.com/RadLoop-Team/frontend/tree/main/src/pages)、[router](https://github.com/RadLoop-Team/frontend/tree/main/src/router)、[layouts](https://github.com/RadLoop-Team/frontend/tree/main/src/layouts) | 登录注册、身份路由、四端页面与布局 |
 | [frontend/src/api](https://github.com/RadLoop-Team/frontend/tree/main/src/api)、[services](https://github.com/RadLoop-Team/frontend/tree/main/src/services) | 统一 HTTP、错误、幂等键、按业务划分的 Service。调用方通过 Service 访问 API |
-| [frontend/contracts/openapi.yaml](https://github.com/RadLoop-Team/frontend/blob/main/contracts/openapi.yaml) | OpenAPI 3.1，148 项操作。API 版本为 1.1.0。标有 `x-mock-only` 的 3 项仅用于演示 |
-| [frontend/src/contracts](https://github.com/RadLoop-Team/frontend/tree/main/src/contracts) | TypeScript 业务对象与可执行 Zod Schema。`api.ts` 保留第一阶段命令，`phase2.ts` 组合并收紧真实 HTTP 输入输出，`access.ts`、`rules.ts` 定义权限和条件，`clinical.ts`、`audit.ts`、`operations.ts` 定义状态、关联与核查结果 |
-| [frontend/src/mocks/repositories](https://github.com/RadLoop-Team/frontend/tree/main/src/mocks/repositories) | `schema.ts` 表达实体关系，`identity.ts` 处理身份映射，`store.ts` 实现模拟事务与快照 |
-| [frontend/src/mocks/handlers/dispatch.ts](https://github.com/RadLoop-Team/frontend/blob/main/src/mocks/handlers/dispatch.ts)、[domain](https://github.com/RadLoop-Team/frontend/tree/main/src/mocks/domain) | 鉴权、命令分派、幂等、版本冲突、报告及证据、通知与审计。`inference.ts` 按规则和经过时间模拟推理进度 |
-| [frontend/tests/unit](https://github.com/RadLoop-Team/frontend/tree/main/tests/unit)、[tests/e2e](https://github.com/RadLoop-Team/frontend/tree/main/tests/e2e) | 业务不变量、HTTP 契约、四端协同、权限和人工闭环。重点保留 `coordination.spec.ts`、`workflow.spec.ts`、`clinical.spec.ts` |
-| [frontend/public](https://github.com/RadLoop-Team/frontend/tree/main/public)、[scripts](https://github.com/RadLoop-Team/frontend/tree/main/scripts) | 品牌 Logo、MSW Worker、第三方声明、契约生成、架构与生产检查 |
+| [frontend/contracts/openapi.yaml](https://github.com/RadLoop-Team/frontend/blob/main/contracts/openapi.yaml) | OpenAPI 3.1，145 项真实业务操作。API 版本为 1.1.0 |
+| [frontend/src/contracts](https://github.com/RadLoop-Team/frontend/tree/main/src/contracts) | TypeScript 业务对象与可执行 Zod Schema。`api.ts` 保留基础命令，`phase2.ts` 组合并收紧真实 HTTP 输入输出，`access.ts`、`rules.ts` 定义权限和条件，`clinical.ts`、`audit.ts`、`operations.ts` 定义状态、关联与核查结果 |
+| [frontend/tests/unit](https://github.com/RadLoop-Team/frontend/tree/main/tests/unit)、[tests/e2e](https://github.com/RadLoop-Team/frontend/tree/main/tests/e2e)、[tests/real](https://github.com/RadLoop-Team/frontend/tree/main/tests/real) | 契约、会话、错误与连接失败；真实四端闭环由 backend 的 `scripts.demo --browser` 驱动 `tests/real` |
+| [frontend/public](https://github.com/RadLoop-Team/frontend/tree/main/public)、[scripts](https://github.com/RadLoop-Team/frontend/tree/main/scripts) | 品牌 Logo、第三方声明、契约生成、架构与生产检查 |
 
 [FastAPI](../backend/api.py) 从生成的 OpenAPI 注册 145 项真实业务操作，[校验器](../backend/contracts.py) 校验请求及响应。[业务分派](../backend/services/dispatch.py) 在事务内重新校验会话、授权、对象归属、条件和版本。幂等回放先复核当前访问权。状态与证据关系见[数据说明](database.md)。
 

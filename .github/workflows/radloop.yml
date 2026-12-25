@@ -50,5 +50,5 @@ jobs:
         run: sh scripts/check.sh backend
       - name: OpenAPI, types, unit, contract, production build and smoke
         run: sh scripts/check.sh frontend
-      - name: Mock and isolated four-role browser flows
+      - name: HTTP failure and isolated four-role browser flows
         run: sh scripts/check.sh browser
