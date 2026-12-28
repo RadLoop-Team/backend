@@ -65,7 +65,7 @@ def test_worker_timeout_then_success(database):
         config = Config(provider="http", endpoint=endpoint, timeout=0.1, retries=1)
         with TestClient(create_app(config)) as client:
             doc = Client(client).login("doc", database)
-            admin = Client(client).login("manager", database)
+            admin = Client(client).login("admin", database)
             pid, t = record(doc)
             ledger(doc, t)
             add_report(doc, pid, t)
@@ -143,7 +143,7 @@ def test_manual_first_then_explicit_rerun(ai):
 
 
 def test_switch_off_fences_attempt_then_reuses_saved_candidate(ai, database):
-    admin = ai.login("manager", database)
+    admin = ai.login("admin", database)
     pid, t = record(ai)
     ledger(ai, t)
     add_report(ai, pid, t)
@@ -247,7 +247,7 @@ def test_context_change_and_reuse(ai, database):
 
 
 def test_operator_telemetry_omits_patient_and_raw_data(ai, database):
-    admin = ai.login("manager", database)
+    admin = ai.login("admin", database)
     pid, t = record(ai)
     vid = add_report(ai, pid, t)
     drain()
@@ -418,7 +418,7 @@ def test_inference_configuration_switch_needs_explicit_supervisor(ai, database):
     path = "/audit-jobs/" + first.job_id
     with TestClient(create_app(config)) as api:
         doc = Client(api).login("doc", database)
-        admin = Client(api).login("manager", database)
+        admin = Client(api).login("admin", database)
         other = Client(api).login("docb", database)
         current = doc.get(path)
         body = version(current, reason="核实并更换推理配置")
@@ -453,7 +453,7 @@ def test_queued_request_does_not_disclose_text_to_another_provider(ai, database)
     config = Config(provider="fixture", model="other-provider")
     with TestClient(create_app(config)) as api:
         doc = Client(api).login("doc", database)
-        admin = Client(api).login("manager", database)
+        admin = Client(api).login("admin", database)
         drain(config)
         assert not calls(pid)
         monitor = admin.get("/system/monitor")

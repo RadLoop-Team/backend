@@ -14,7 +14,7 @@ def test_coverage_choices_and_policy_scope_match_writes(admin):
     members = {m["account"]: m for m in admin.get(url + "/members")}
     assert members["nurse"]["coverageRoles"] == ["NURSE"]
     assert members["doc"]["coverageRoles"] == ["DOCTOR"]
-    assert members["manager"]["coverageRoles"] == []
+    assert members["admin"]["coverageRoles"] == []
     assert all("grants" not in m and "denials" not in m for m in members.values())
     change = version(
         d, **{k: d[k] for k in ("name", "code", "parentId", "managerIds", "dutyIds")}

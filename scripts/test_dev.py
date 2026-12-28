@@ -44,7 +44,8 @@ class Development(unittest.TestCase):
             patch.dict(os.environ),
         ):
             config = dev.settings(create=True)
-            password = secrets.token_urlsafe(18)
+            password = "123456"
+            os.environ["RADLOOP_ENV"] = "test"
             os.environ["RADLOOP_DATABASE_URL"] = "invalid://unused"
             with socket.socket() as reserved:
                 reserved.bind(("127.0.0.1", 0))
@@ -57,20 +58,15 @@ class Development(unittest.TestCase):
 import sys
 from pathlib import Path
 dev.HOME=Path(sys.argv[1])
-if sys.argv[3]=='0':
-    dev.first_password=lambda:sys.stdin.readline().strip()
 with dev.exclusive():
     dev.serve(int(sys.argv[2]),sys.argv[3]=='0' or not (dev.WEB/'dist/index.html').is_file())
 """
                     proc = subprocess.Popen(
                         [sys.executable, "-B", "-c", code, tmp, str(port), str(index)],
-                        stdin=subprocess.PIPE,
+                        stdin=subprocess.DEVNULL,
                         text=True,
                     )
                     try:
-                        with proc.stdin:
-                            if not index:
-                                proc.stdin.write(password + "\n")
                         with httpx.Client(
                             base_url=f"http://127.0.0.1:{port}",
                             trust_env=False,
@@ -93,12 +89,31 @@ with dev.exclusive():
                                 "/api/v1/auth/login",
                                 json={
                                     "method": "PASSWORD",
-                                    "account": "manager",
+                                    "account": "admin",
                                     "password": password,
                                 },
                                 headers={"Idempotency-Key": secrets.token_hex(16)},
                             )
                             self.assertEqual(login.status_code, 200)
+                            if index == 0:
+                                token = login.json()["data"]["token"]
+                                headers = {"Authorization": "Bearer " + token}
+                                me = client.get("/api/v1/auth/me", headers=headers)
+                                updated = secrets.token_urlsafe(16)
+                                changed = client.post(
+                                    "/api/v1/auth/change-password",
+                                    json={
+                                        "expectedVersion": me.json()["data"]["version"],
+                                        "currentPassword": password,
+                                        "newPassword": updated,
+                                    },
+                                    headers={
+                                        **headers,
+                                        "Idempotency-Key": secrets.token_hex(16),
+                                    },
+                                )
+                                self.assertEqual(changed.status_code, 200)
+                                password = updated
                             with self.assertRaises(RuntimeError), dev.exclusive():
                                 self.fail("second owner")
                         dev.stop_service()

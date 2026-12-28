@@ -37,7 +37,7 @@ def practice(database, reply, *, models=None, **options):
         )
         with TestClient(create_app(cfg)) as http:
             doc = Client(http).login("doc", database)
-            admin = Client(http).login("manager", database)
+            admin = Client(http).login("admin", database)
             pid, target = record(doc)
             add_report(doc, pid, target)
             yield cfg, doc, admin, pid, target

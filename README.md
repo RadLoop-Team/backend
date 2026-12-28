@@ -8,7 +8,7 @@ FastAPI 负责随访计划、任务、权限和医生审核，PostgreSQL 保存�
 
 ## Windows 日常开发（保留数据）
 
-已有 rad-loop 环境和前端构建时，启动 Docker Desktop，在 backend 根目录运行以下命令。首次启动按终端提示设置员工口令，以后沿用。访问 [本机开发入口](http://127.0.0.1:18182/)。按 Ctrl+C 停止，数据卷保留。
+已有 rad-loop 环境和前端构建时，启动 Docker Desktop，在 backend 根目录运行以下命令。首次空库启动时，管理员 `admin`、医生 `doc` 和 `docb`、护士 `nurse` 和 `nurseb` 的初始密码均为 `123456`。重启保留现有密码。详见[环境规则](docs/phase6-development.md)。访问 [本机开发入口](http://127.0.0.1:18182/)。按 Ctrl+C 停止，数据卷保留。
 
 ```powershell
 .\dev.ps1 check
@@ -34,7 +34,7 @@ python -m pip install -e ../inference -r requirements-dev.txt
 python -m scripts.demo --port 18182
 ```
 
-按终端提示设置临时口令，打开[本机演练](http://127.0.0.1:18182/)。只用虚构资料。按 Ctrl+C 停止并释放本次临时库。开发热更新时，前端会把 `/api` 代理到同一地址。
+本地演练员工初始密码为 `123456`，打开[本机演练](http://127.0.0.1:18182/)。只用虚构资料。按 Ctrl+C 停止并释放本次临时库。开发热更新时，前端会把 `/api` 代理到同一地址。
 
 **已有三仓与 Conda 环境**　在 backend 仓库根目录执行。可编辑安装保留推理源码位置。后端运行依赖列在 requirements.txt，开发清单另含 pytest 和 Ruff。推理包独立安装，依赖版本由推理仓维护。完整演练使用 Linux 或 WSL。
 

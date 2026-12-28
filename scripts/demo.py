@@ -2,23 +2,20 @@
 
 import argparse
 import os
-import secrets
 import signal
 import socket
 import subprocess
 import sys
 import time
 from contextlib import contextmanager
-from getpass import GetPassWarning, getpass
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.request import ProxyHandler, build_opener
-from warnings import catch_warnings, simplefilter
 
 from alembic import command
 from alembic.config import Config
 
-from backend.bootstrap import initialize
+from backend.bootstrap import initial_password, initialize_staff
 from backend.db import ROOT, engine
 from inference.provider import Config as InferenceConfig
 from inference.sglang import REVIEW_PROMPT_ID
@@ -116,15 +113,7 @@ def laboratory(password, config=None):
         engine.cache_clear()
         try:
             command.upgrade(Config(str(ROOT / "alembic.ini")), "head")
-            initialize(
-                [
-                    ("manager", "虚构管理员", "ADMIN", password, ""),
-                    ("doc", "虚构甲医生", "DOCTOR", password, "manager"),
-                    ("docb", "虚构乙医生", "DOCTOR", password, "manager"),
-                    ("nurse", "虚构甲护士", "NURSE", password, "duty"),
-                    ("nurseb", "虚构乙护士", "NURSE", password, "duty"),
-                ]
-            )
+            initialize_staff(password)
             yield
         finally:
             engine().dispose()
@@ -209,19 +198,10 @@ def main():
     if not 1 <= args.port <= 65535:
         parser.error("invalid port")
     port = 0 if args.browser else args.port
-    if args.browser:
-        password = secrets.token_urlsafe(18)
-    else:
-        if not sys.stdin.isatty():
-            parser.error("请在交互终端设置隔离口令，不接受管道或文件输入")
-        with catch_warnings():
-            simplefilter("error", GetPassWarning)
-            try:
-                password = getpass("为本次隔离员工设置临时口令（不回显，12–64 字符） ")
-            except (GetPassWarning, EOFError):
-                parser.error("无法隐藏输入，请在支持安全输入的终端运行")
-    if not 12 <= len(password) <= 64:
-        parser.error("invalid temporary password length")
+    try:
+        password = initial_password(context="test" if args.browser else "local")
+    except (RuntimeError, ValueError) as exc:
+        parser.error(str(exc))
     if args.unavailable:
         with (
             unavailable() as path,

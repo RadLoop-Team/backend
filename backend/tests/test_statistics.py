@@ -101,7 +101,7 @@ def test_midnight_monitor_keeps_chronology_and_provider_boundary(
     from .conftest import Client
     from .test_inference import add_report, drain, record
 
-    manager = Client(ai.api).login("manager", database)
+    manager = Client(ai.api).login("admin", database)
     pid, t = record(ai)
     add_report(ai, pid, t)
     # Real inference and reconciliation, 23:58 CST. Read the chart at 00:02.

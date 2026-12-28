@@ -12,8 +12,6 @@ import sys
 import threading
 import time
 from contextlib import contextmanager
-from getpass import GetPassWarning, getpass
-from warnings import catch_warnings, simplefilter
 
 import uvicorn
 from alembic import command
@@ -21,7 +19,7 @@ from alembic.config import Config
 from sqlalchemy import inspect, text
 
 from backend.api import create_app
-from backend.bootstrap import initialize
+from backend.bootstrap import initial_password, initialize_staff
 from backend.db import ROOT, engine, ready
 from scripts.isolate import temporary_database
 
@@ -92,32 +90,13 @@ def compose(config, *args):
     )
 
 
-def first_password():
-    if not sys.stdin.isatty():
-        raise RuntimeError("首次启动需要交互终端设置员工口令")
-    with catch_warnings():
-        simplefilter("error", GetPassWarning)
-        value = getpass("首次设置五名虚构员工的共用口令（12–64 字符，不回显） ")
-    if not 12 <= len(value) <= 64:
-        raise ValueError("口令长度不符")
-    return value
-
-
 def prepare():
     if not inspect(engine()).get_table_names():
         if (HOME / "initialized").exists():
             raise RuntimeError("原开发库意外为空，拒绝重新初始化")
-        password = first_password()
+        password = initial_password(context="development")
         command.upgrade(Config(str(ROOT / "alembic.ini")), "head")
-        initialize(
-            [
-                ("manager", "虚构管理员", "ADMIN", password, ""),
-                ("doc", "虚构甲医生", "DOCTOR", password, "manager"),
-                ("docb", "虚构乙医生", "DOCTOR", password, "manager"),
-                ("nurse", "虚构甲护士", "NURSE", password, "duty"),
-                ("nurseb", "虚构乙护士", "NURSE", password, "duty"),
-            ]
-        )
+        initialize_staff(password)
     if not ready():
         raise RuntimeError("迁移版本不一致，请先备份并核对迁移说明")
     with engine().connect() as db:
@@ -145,7 +124,7 @@ def database(config):
         if not re.fullmatch(r"127\.0\.0\.1:\d+", address):
             raise RuntimeError("数据库端口未限制在本机")
         for key in list(os.environ):
-            if key.startswith(("PG", "RADLOOP_")):
+            if key != "RADLOOP_ENV" and key.startswith(("PG", "RADLOOP_")):
                 os.environ.pop(key)
         os.environ.update(
             PGPASSWORD=config["password"],
@@ -159,7 +138,7 @@ def database(config):
             engine().dispose()
         engine.cache_clear()
         for key in list(os.environ):
-            if key.startswith(("PG", "RADLOOP_")):
+            if key != "RADLOOP_ENV" and key.startswith(("PG", "RADLOOP_")):
                 os.environ.pop(key)
         os.environ.update(previous)
         compose(config, "stop", "db")

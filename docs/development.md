@@ -23,7 +23,7 @@ python -m pip install -e ../inference -r requirements-dev.txt
 python -m scripts.demo --port 18182
 ```
 
-终端不回显地设置一次性隔离员工共用口令，12–64 字符，不要写入配置或命令行。访问 [四端入口](http://127.0.0.1:18182/)、[就绪检查](http://127.0.0.1:18182/ready) 或 [实际 OpenAPI](http://127.0.0.1:18182/openapi.json)。可另选空闲回环端口。脚本独占端口，启动临时库并迁移、初始化虚构科室与人员，随后启动 API 和 Worker。无患者或计划预置。按 Ctrl+C 结束并销毁**本次**临时库，数据不跨两次演练保留。不要把演练脚本当作部署或备份工具。服务重启保留同库记录见 T6。
+本地演练的员工初始密码为 `123456`，详见[环境规则](phase6-development.md)。访问 [四端入口](http://127.0.0.1:18182/)、[就绪检查](http://127.0.0.1:18182/ready) 或 [实际 OpenAPI](http://127.0.0.1:18182/openapi.json)。可另选空闲回环端口。脚本独占端口，启动临时库并迁移、初始化虚构科室与人员，随后启动 API 和 Worker。无患者或计划预置。按 Ctrl+C 结束并销毁**本次**临时库，数据不跨两次演练保留。不要把演练脚本当作部署或备份工具。服务重启保留同库记录见 T6。
 
 第三阶段的[真实模型配置与独立评测](https://github.com/RadLoop-Team/inference/blob/main/README.md#本机-sglang-适配与验收)和[四端演练](phase3.md)复用本脚本。可在 `--browser` 后加 `--chrome /path/to/chrome` 打开可见窗口，`--unavailable` 使用独占未监听端口验证故障回退。
 
@@ -33,7 +33,7 @@ python -m scripts.demo --port 18182
 
 |登录页|本机虚构身份|获取方式|
 |---|---|---|
-|员工|管理员 `manager`，甲乙医生 `doc`、`docb`，甲乙护士 `nurse`、`nurseb`|[临时入口](../scripts/demo.py)迁移后用 [initialize](../backend/bootstrap.py) 建虚构影像科、两名协调医生和两名值守护士，使用操作者刚设置的临时口令|
+|员工|管理员 `admin`，甲乙医生 `doc`、`docb`，甲乙护士 `nurse`、`nurseb`|[临时入口](../scripts/demo.py)迁移后用 [initialize](../backend/bootstrap.py) 建虚构影像科、两名协调医生和两名值守护士，默认使用 `123456`|
 |患者|见 [T1](phase2-acceptance.md)|注册页用虚构号码获取本地隔离码。主管另行签发一次性凭据，核对档案后私下交付。再次短信登录保留已核验绑定|
 
 浏览器不要复用日常登录资料。关闭前端页面不会停止服务。脚本使用 [临时 PostgreSQL](../scripts/isolate.py) 的随机回环端口、内存数据目录和自动移除容器。SIGTERM 或交互中断会结束子进程并停止自己的容器。意外断电后先核实归属，禁止清理全部容器或卷。
@@ -118,23 +118,12 @@ rl_start_personal_db && echo '仅此开发库已接受连接'
 
 确认上条成功，再检查迁移。首次对新卷运行 `python -m alembic upgrade head`。重新启动用 `python -m alembic current` 和 `python -m alembic heads` 比对。旧卷需先核对来源、备份和[迁移风险](database.md)再升级，不能跳过就绪检查。应用需要数据库 head 与本地唯一 head 一致。
 
-**只在首次新库升级后初始化**。在可隐藏输入的交互终端设置独立的虚构员工口令，与数据库口令分开。后续重启跳过此块。函数在已有设置时拒绝重复初始化。
+**只在首次新库升级后初始化**。本地员工初始密码为 `123456`，与数据库口令分开。后续重启跳过此块。函数在已有设置时拒绝重复初始化。
 
 ```bash
 python - <<'PY'
-import getpass, warnings
-from backend.bootstrap import initialize
-warnings.simplefilter("error", getpass.GetPassWarning)
-secret = getpass.getpass("本机虚构员工口令（12–64 字符） ")
-if not 12 <= len(secret) <= 64:
-    raise SystemExit("口令长度不合要求")
-initialize([(login, name, role, secret, duty) for login, name, role, duty in [
-    ("manager", "虚构管理员", "ADMIN", ""),
-    ("doc", "虚构甲医生", "DOCTOR", "manager"),
-    ("docb", "虚构乙医生", "DOCTOR", "manager"),
-    ("nurse", "虚构甲护士", "NURSE", "duty"),
-    ("nurseb", "虚构乙护士", "NURSE", "duty"),
-]])
+from backend.bootstrap import initial_password, initialize_staff
+initialize_staff(initial_password(context="local"))
 PY
 ```
 
@@ -157,7 +146,7 @@ unset RL_WORKER RL_DB RL_PORT PGPASSWORD RADLOOP_DATABASE_URL RADLOOP_ISOLATED R
 
 ## D · 自动化隔离测试
 
-沿用模式 B 的依赖准备，激活 Python 环境，从根目录运行[检查入口](../scripts/check.sh)。[conftest](../backend/tests/conftest.py) 通过 Docker 启动临时 PostgreSQL 16，创建已迁移的模板库和逐用例隔离副本，使用随机虚构口令。无需另起数据库、API 或模型。正式回归先确认 Docker 可用，浏览器步骤还需以下 Chromium 依赖。
+沿用模式 B 的依赖准备，激活 Python 环境，从根目录运行[检查入口](../scripts/check.sh)。[conftest](../backend/tests/conftest.py) 通过 Docker 启动临时 PostgreSQL 16，创建已迁移的模板库和逐用例隔离副本，测试员工初始密码为 `123456`。无需另起数据库、API 或模型。正式回归先确认 Docker 可用，浏览器步骤还需以下 Chromium 依赖。
 
 |在根目录执行|实际覆盖|
 |---|---|

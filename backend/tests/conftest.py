@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from backend.api import create_app
-from backend.bootstrap import initialize
+from backend.bootstrap import initial_password, initialize_staff
 from backend.db import ROOT, engine, ready
 from inference.provider import Config as ProviderConfig
 from scripts.isolate import postgres
@@ -37,19 +37,8 @@ def template_database():
         with Session(engine()) as db:
             assert db.get(Department, preserved).name == "迁移保留科"
         command.check(config)
-        password = secrets.token_urlsafe(18)
-        initialize(
-            [
-                (name, label, role, password, designation)
-                for name, label, role, designation in [
-                    ("manager", "虚构管理员", "ADMIN", ""),
-                    ("doc", "虚构甲医生", "DOCTOR", "manager"),
-                    ("docb", "虚构乙医生", "DOCTOR", "manager"),
-                    ("nurse", "虚构甲护士", "NURSE", "duty"),
-                    ("nurseb", "虚构乙护士", "NURSE", "duty"),
-                ]
-            ]
-        )
+        password = initial_password(context="test")
+        initialize_staff(password)
         try:
             engine().dispose()
             yield password, url
@@ -158,7 +147,7 @@ def doctor(api, database):
 
 @pytest.fixture
 def admin(api, database):
-    return api.login("manager", database)
+    return api.login("admin", database)
 
 
 def person():

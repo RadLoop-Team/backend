@@ -71,7 +71,7 @@ def test_http_handoff(database, monkeypatch, tmp_path, protocol):
             api = Client(transport)
             doctor = api.login("doc", database)
             nurse = api.login("nurse", database)
-            manager = api.login("manager", database)
+            manager = api.login("admin", database)
             contact = person()
             record = doctor.post("/patients", contact)
             pid = record["id"]

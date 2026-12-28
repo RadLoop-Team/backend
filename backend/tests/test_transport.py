@@ -9,6 +9,7 @@ from unittest.mock import Mock
 
 import pytest
 
+from backend import bootstrap
 from scripts import demo
 
 from .conftest import person
@@ -38,7 +39,7 @@ def test_restore_callers_environment_on_failure(monkeypatch):
     monkeypatch.setattr(demo, "postgres", lambda: nullcontext("temporary"))
     monkeypatch.setattr(demo, "engine", Mock())
     monkeypatch.setattr(demo.command, "upgrade", Mock())
-    monkeypatch.setattr(demo, "initialize", Mock())
+    monkeypatch.setattr(demo, "initialize_staff", Mock())
     with (
         pytest.raises(RuntimeError, match="fixture interruption"),
         demo.laboratory(secrets.token_urlsafe(16)),
@@ -84,14 +85,41 @@ def test_cookies_not_auth_and_writes_need_command_identity(doctor):
     assert doctor.get("/patients")["total"] == 0
 
 
+@pytest.mark.parametrize("environment", ["local", "development", "test"])
+def test_initial_password_without_prompt(monkeypatch, environment):
+    monkeypatch.delenv("RADLOOP_ENV", raising=False)
+    monkeypatch.setattr(bootstrap, "getpass", Mock(side_effect=AssertionError))
+    assert bootstrap.initial_password(context=environment) == "123456"
+    monkeypatch.setenv("RADLOOP_ENV", environment)
+    assert bootstrap.initial_password() == "123456"
+
+
+@pytest.mark.parametrize("environment", ["production", "", "unknown", None])
+def test_secure_initial_password(monkeypatch, environment):
+    monkeypatch.delenv("RADLOOP_ENV", raising=False)
+    if environment is not None:
+        monkeypatch.setenv("RADLOOP_ENV", environment)
+    context = "development" if environment is not None else ""
+    monkeypatch.setattr(bootstrap.sys.stdin, "isatty", lambda: True)
+    prompt = Mock(side_effect=["123456", "x" * 65, "x" * 12, "x" * 64, EOFError])
+    monkeypatch.setattr(bootstrap, "getpass", prompt)
+    for _ in range(2):
+        with pytest.raises(ValueError):
+            bootstrap.initial_password(context=context)
+    for size in (12, 64):
+        assert bootstrap.initial_password(context=context) == "x" * size
+    with pytest.raises(RuntimeError):
+        bootstrap.initial_password(context=context)
+
+
 def test_terminal_password_never_falls_back_to_piped_input(monkeypatch):
     import sys
 
+    monkeypatch.setenv("RADLOOP_ENV", "production")
     monkeypatch.setattr(sys, "argv", ["demo"])
     monkeypatch.setattr(sys.stdin, "isatty", lambda: False)
     monkeypatch.setattr(
-        demo,
-        "getpass",
+        "backend.bootstrap.getpass",
         Mock(side_effect=AssertionError("cannot read passwords from redirected stdin")),
     )
     with pytest.raises(SystemExit) as error:
