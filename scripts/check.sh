@@ -9,8 +9,13 @@ python_checks() {
     python -m ruff format --check backend scripts ../inference
 }
 
+evaluation_checks() {
+    python -B -m unittest scripts.test_phase5_eval scripts.test_phase5_study inference.tests.test_evaluation
+}
+
 backend_checks() {
     python_checks
+    evaluation_checks
     python -B -m scripts.verify_acceptance
     # conftest owns a disposable PostgreSQL container and a database per test.
     python -B -m pytest -q --tb=short backend/tests ../inference/tests --api-coverage
@@ -40,13 +45,14 @@ case "${1:-quick}" in
         ;;
     backend) backend_checks ;;
     frontend) frontend_checks ;;
+    evaluation) evaluation_checks ;;
     full)
         backend_checks
         frontend_checks
         ;;
     browser) browser_checks ;;
     *)
-        echo 'Usage: sh scripts/check.sh [quick|backend|frontend|full|browser]' >&2
+        echo 'Usage: sh scripts/check.sh [quick|backend|frontend|full|browser|evaluation]' >&2
         exit 2
         ;;
 esac

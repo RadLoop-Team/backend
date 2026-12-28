@@ -160,6 +160,7 @@ unset RL_WORKER RL_DB RL_PORT PGPASSWORD RADLOOP_DATABASE_URL RADLOOP_ISOLATED R
 |在根目录执行|实际覆盖|
 |---|---|
 |`sh scripts/check.sh quick`|Ruff 检查和格式、推理离线单测、前端架构与 OpenAPI、类型和普通单测。无需 Docker|
+|`sh scripts/check.sh evaluation`|[第五阶段专项测试](phase5-behavior-evaluation.md)，检查历史重放、筛选、复核表、配对样本与报告。无需 Docker 或模型服务。|
 |`sh scripts/check.sh backend`|Ruff、冻结证据、`python -B -m pytest -q --tb=short backend/tests ../inference/tests --api-coverage`，含迁移、真实 API 与 Worker|
 |`sh scripts/check.sh frontend`|架构和 OpenAPI、普通及契约单测、含类型检查的正式构建、生产冒烟|
 |`sh scripts/check.sh full`|按序运行 backend 和 frontend，出错即停|

@@ -48,6 +48,7 @@ def repository_files(root, prefix):
         "docs/engineering-audit.md",
         "docs/team/03-preflight.md",
         "docs/phase3.md",
+        "docs/phase5-behavior-evaluation.md",
         "docs/phase3-final-acceptance.md",
         "docs/phase3-final-results.json",
         "docs/phase3-final/defects.md",

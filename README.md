@@ -4,6 +4,8 @@ FastAPI 负责随访计划、任务、权限和医生审核，PostgreSQL 保存�
 
 **[协作与版本更新](docs/team/README.md)** · [前端开发](https://github.com/RadLoop-Team/frontend) · [推理离线自测](https://github.com/RadLoop-Team/inference) · [原仓展示与旧版](https://github.com/sailtflores400-web/RadLoop)
 
+**[第五阶段 · AI 行为回归评测](docs/phase5-behavior-evaluation.md)**　用冻结的虚构样本复核历史错误，逐例比较两次首答。
+
 ## 快速开始
 
 三个仓库平级放置。CI 和交接按 [integration.lock.json](integration.lock.json) 固定前端和推理版本。本地开发直接使用平级工作树。以下命令从空目录开始。
