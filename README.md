@@ -6,9 +6,20 @@ FastAPI 负责随访计划、任务、权限和医生审核，PostgreSQL 保存�
 
 **[第五阶段 · AI 行为回归评测](docs/phase5-behavior-evaluation.md)**　用冻结的虚构样本复核历史错误，逐例比较两次首答。
 
+## Windows 日常开发（保留数据）
+
+已有 rad-loop 环境和前端构建时，启动 Docker Desktop，在 backend 根目录运行以下命令。首次启动按终端提示设置员工口令，以后沿用。访问 [本机开发入口](http://127.0.0.1:18182/)。按 Ctrl+C 停止，数据卷保留。
+
+```powershell
+.\dev.ps1 check
+.\dev.ps1 start
+```
+
+此入口只启动个人 PostgreSQL 和 API，默认托管前端构建。前端热更新、停止、备份与隔离恢复见[第六阶段开发手册](docs/phase6-development.md)。只使用虚构数据。
+
 ## 快速开始
 
-三个仓库平级放置。CI 和交接按 [integration.lock.json](integration.lock.json) 固定前端和推理版本。本地开发直接使用平级工作树。以下命令从空目录开始。
+三个仓库平级放置。CI 和交接按 [integration.lock.json](integration.lock.json) 固定前端和推理版本。本地开发直接使用平级工作树。以下命令从空目录开始，使用退出即销毁的临时库，与个人开发库分开。
 
 在 Linux 或 WSL 准备 Python 3.11、Node.js 24 和 Docker（可运行 `postgres:16-alpine`）。以下命令启动正式前端、API、Worker 和临时数据库，默认关闭推理。
 

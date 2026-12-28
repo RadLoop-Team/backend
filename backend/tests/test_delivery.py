@@ -11,6 +11,10 @@ from scripts import handoff, verify_acceptance
 
 def test_untracked_sources_and_private_files(tmp_path, monkeypatch, capsys):
     public = {
+        "compose.dev.yaml",
+        "dev.ps1",
+        "constraints-win-py311.txt",
+        "docs/phase6-development.md",
         "scripts/check.sh",
         ".github/workflows/radloop.yml",
         "docs/engineering-audit.md",
@@ -19,6 +23,7 @@ def test_untracked_sources_and_private_files(tmp_path, monkeypatch, capsys):
         "inference/schemas/input-1.1.json",
     }
     other = {
+        "scripts/.local/debug.py",
         "backend/private/note.py",
         "frontend/.env.local",
         "scripts/local/debug.py",

@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: radloop_test
+      POSTGRES_PASSWORD: ${RADLOOP_DEV_DB_SECRET:?Use scripts.dev}
+    ports:
+      - "127.0.0.1::5432"
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "radloop_test"]
+      interval: 1s
+      timeout: 3s
+      retries: 45
+volumes:
+  data:
+    labels:
+      radloop.purpose: dev-persistent

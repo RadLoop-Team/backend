@@ -49,6 +49,10 @@ def repository_files(root, prefix):
         "docs/team/03-preflight.md",
         "docs/phase3.md",
         "docs/phase5-behavior-evaluation.md",
+        "docs/phase6-development.md",
+        "dev.ps1",
+        "compose.dev.yaml",
+        "constraints-win-py311.txt",
         "docs/phase3-final-acceptance.md",
         "docs/phase3-final-results.json",
         "docs/phase3-final/defects.md",
@@ -102,7 +106,7 @@ def repository_files(root, prefix):
         if prefix == Path(".") and path.parts[0] in pins.MODULES:
             raise ValueError(f"unexpected nested repository {path}")
         if any(
-            part.lower() in {"secrets", "private", "local", "__pycache__"}
+            part.lower() in {"secrets", "private", "local", ".local", "__pycache__"}
             for part in path.parts
         ):
             continue
